@@ -11,7 +11,7 @@ Só entra no modelo o que já existia nessa hora.
 ## Situação
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
-Ainda não há linha de base, modelo nem painel.
+Também mede duas linhas de base (copiar 2 ou 7 dias antes). Ainda não há modelo nem painel.
 
 ## Como rodar do zero
 
@@ -23,6 +23,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python scripts/preparar_dados.py "caminho/do/predict-energy-behavior-of-prosumers.zip"
 pytest
+python scripts/medir_linha_de_base.py
 ```
 
 O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
