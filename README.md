@@ -12,7 +12,7 @@ Só entra no modelo o que já existia nessa hora.
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
 A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
-O primeiro modelo, só da produção solar, erra 39,0 contra 55,6 da linha de base nas mesmas linhas.
+O modelo da produção solar (LightGBM) erra 30,9 contra 55,6 da linha de base nas mesmas linhas, e ganha nos doze meses.
 Ainda não há modelo do consumo nem painel.
 
 ## Como rodar do zero

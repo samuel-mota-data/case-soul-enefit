@@ -160,6 +160,83 @@ O modelo ainda perde por pouco em dezembro e janeiro. Ganha nos outros dez meses
 Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `correlacao_producao.py`,
 `regressao_medido_ou_previsto.py`, `neve.py`, `neve_na_regressao.py` e `memoria_na_regressao.py`.
 
+## 15/12/2026 · Produção solar: períodos do ano, LightGBM e tipos de produtor
+
+### As estações do calendário servem?
+- **Ideia:** deixar os dados formarem os períodos. As estações não dividem o ano em quatro partes iguais, e um ano pode
+  ter mais frio que outro.
+- **Horas de luz:** vão de 6h a 18h40 em Tallinn. Sozinhas, enganam: com 8 a 9h de luz, o sol rende 0,49 no outono e 0,14
+  no fim do inverno. É preciso juntar frio e neve.
+- **k-médias com luz, frio e neve:** com dois grupos, o período escuro e frio vai de novembro ao começo de abril, 118 dias
+  em 2021/22 e 121 em 2022/23.
+- **No modelo:** luz e frio direto na regressão empataram. Um modelo por grupo ganhou do modelo único no ano de teste, mas
+  o ganho que a escolha sustenta é pequeno: 39,0 para 38,4, com dois grupos. Com cinco grupos (luz e frio) o teste deu
+  37,2, e não usamos: na escolha essa opção foi das piores, porque o primeiro ano não está completo.
+- **Decisão:** os grupos explicam o ano; quem faz os cortes no modelo é o LightGBM.
+
+### LightGBM: de onde vem o ganho (ablação)
+Muitas árvores em fila, cada uma corrigindo o erro da anterior. Ele prevê a produção por kW, e multiplicamos pela potência.
+
+| Passo | Escolha | Ano de teste |
+|---|---|---|
+| Linha de base | 40,1 | 55,6 |
+| Regressão | 25,8 | 39,0 |
+| LightGBM, mesmos ingredientes | 23,3 | 33,0 |
+| + horas de luz e temperatura | 22,8 | 31,8 |
+| + hora do dia | 22,8 | 31,6 |
+| + sol direto e nuvens | 21,9 | 31,4 |
+| + qual é o produtor | 21,5 | **30,9** |
+
+Antes de identificar o produtor, testamos também o tamanho das árvores: 15 folhas erram mais (24,1 na escolha) e 63 erram
+menos (21,2 na escolha, 30,9 no teste) que as 31 atuais. O ajuste fino fica para o fim, junto com o modelo do consumo.
+
+### Bastava jogar os dados crus no modelo?
+Não. Mesmo LightGBM, mesmo ano de teste:
+
+| Entrada | Escolha | Ano de teste |
+|---|---|---|
+| Todas as colunas, prevendo a produção total | 32,4 | 55,3 |
+| Todas as colunas, por kW | 23,6 | 34,3 |
+| + memória de 14 dias | 22,4 | 31,6 |
+| Só os 12 ingredientes escolhidos | 21,9 | 31,4 |
+
+Prevendo a produção total, ele quase não ganha da linha de base. A potência instalada mais que dobrou no período, e uma árvore não
+passa do maior valor que já viu. Dividir pela potência resolve, e isso saiu do estudo de correlação.
+
+### Existem tipos de produtor além de empresa e residência?
+A base não traz cliente por cliente. São 68 grupos no período de escolha (condado x empresa ou residência x contrato).
+
+- **Neve por tamanho:** muda pouco. Residências caem 27% a 28%; empresas, de 30% a 36%.
+- **k-médias pelo comportamento** (rendimento, efeito da neve e do descanso), sem dizer quem é empresa:
+
+| Tipo | Quem caiu nele | A mais no descanso |
+|---|---|---|
+| Para no descanso | 7 empresas | 96% |
+| Diminui no descanso | 19 empresas e 1 residência | 37% |
+| Igual todo dia | 30 residências e 11 empresas | 0% |
+
+- **No modelo:** os tipos empataram (31,4 com e sem), porque a memória de 14 dias já mostra o comportamento de cada um.
+  Identificar o produtor ajudou um pouco, e ficou.
+- **Para o negócio:** 11 das 37 empresas se comportam como residência. O rótulo da base não basta para separar clientes.
+
+### Resultado final da produção
+| Ano de teste | Linha de base | Regressão | LightGBM | LightGBM, treinado de novo a cada mês |
+|---|---|---|---|---|
+| Geral | 55,6 | 39,0 | **30,9** | 30,4 |
+| Empresas | 52,1 | 37,4 | 31,4 | 30,6 |
+| Residências | 59,8 | 40,8 | 30,3 | 30,2 |
+| Dez, jan e fev | 2,6 · 5,0 · 20,3 | 3,2 · 5,4 · 19,3 | 1,8 · 3,5 · 12,8 | 1,7 · 3,6 · 13,7 |
+
+- **44% menos erro que a linha de base**, e ganha dela nos doze meses.
+- **Usar muito não é ajudar muito:** na importância do LightGBM, o produtor aparece com 36% e a memória com 2%. Na ablação
+  é o contrário: o produtor baixou o erro de 31,4 para 30,9, e a memória, de 34,3 para 31,6 nos dados crus.
+- **Ainda erra para menos:** prevê, em média, 7 a menos que o real. O treino até maio/2022 quase não tem verão.
+- **Ressalva:** o ano de teste foi consultado muitas vezes. As escolhas saíram do período anterior, mas o número final pode
+  estar um pouco otimista.
+
+Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `periodos_do_ano.py`, `lightgbm_producao.py`,
+`dados_crus_ou_ingredientes.py`, `grupos_de_produtores.py` e `grupos_no_modelo.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

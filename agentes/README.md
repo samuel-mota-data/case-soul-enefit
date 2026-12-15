@@ -45,3 +45,11 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 - O primeiro teste da neve misturou grupos diferentes e mostrou queda só nas residências. Comparando cada grupo com ele
   mesmo, a queda aparece nos dois.
 - Disse que a neve tinha resolvido o inverno. Ela ajudou, mas o modelo ainda perde da linha de base de dezembro a fevereiro.
+
+## 15/12/2026 · Produção solar com LightGBM
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Períodos do ano | Mostrou o inverno como dezembro a fevereiro | Recusei o calendário; pedi horas de luz e clusterização, com grupos separados | O período frio vai de novembro a abril; modelos separados ganharam por pouco |
+| Valor da análise | LightGBM com os ingredientes escolhidos | Questionei se os dados crus não dariam o mesmo resultado | Testado: crus erram 55,3; com os ingredientes, 31,4 |
+| Tipos de produtor | Só empresa e residência | Pedi para agrupar pela produção e ver se a neve muda com o tamanho | Três tipos; 11 das 37 empresas se comportam como residência |
