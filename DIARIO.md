@@ -320,7 +320,8 @@ Testes: `scripts/medir_tudo.py` e `scripts/investigacoes/comparar_com_kaggle.py`
   puxavam 6 e passaram a devolver 12,5.
 - **O que explica:** a potência instalada foi de 71 para 148 MW entre set/2021 e mai/2023, e os pontos, de 3.159 para 7.457.
   Maio de 2023 também teve 13% mais sol medido que o de 2022.
-- **A pergunta mudou:** de "quanto vão consumir?" para "amanhã, em cada hora, compro ou vendo?".
+- **O que isso diz para o objetivo:** a distribuidora precisa saber, em cada hora de amanhã, se vai faltar energia e ela compra,
+  ou se vai sobrar e ela vende.
 
 | Às 11h da véspera, jun/2022 a mai/2023 | Linha de base | Modelo |
 |---|---|---|
@@ -336,6 +337,19 @@ Testes: `scripts/medir_tudo.py` e `scripts/investigacoes/comparar_com_kaggle.py`
   prevista errado, não a multa nem a economia.
 
 Teste: `scripts/investigacoes/comprar_ou_vender.py`.
+
+## 15/12/2026 · Preço do gás
+
+- **O que a base tem:** o preço mínimo e o máximo do dia, um só para o país, em 637 dias. Não traz quanto gás cada cliente usa.
+- **Algo estranho?** Nada vazio, repetido ou faltando. O preço médio vai de 31 a 272 €/MWh. O pico é de ago/2022.
+- **Com o preço da luz:** andam juntos (0,80 na média da semana). De uma semana para a outra, a ligação cai para 0,41.
+- **Com o consumo:** quase nada. Quando o gás muda de uma semana para a outra, a ligação é de 0,20 nas residências e 0,11 nas
+  empresas. A do frio é de −0,84 e −0,41.
+- **No modelo do consumo:** piora. O erro vai de 54,1 para 55,7 na escolha e de 53,2 para 56,8 no teste.
+- **Motivo provável:** o preço do ano de teste chega a valores que o treino nunca viu, e o modelo tira conclusões erradas.
+- **Decisão:** fora do modelo.
+
+Teste: `scripts/investigacoes/gas.py`.
 
 ## Hipóteses para testar
 

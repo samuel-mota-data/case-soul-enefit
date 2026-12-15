@@ -60,4 +60,6 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 |---|---|---|---|
 | Dia útil e descanso | Um modelo só, com a coluna de descanso | Pedi para comparar com dois modelos separados | Empate; ficou um modelo só |
 | Preço da luz | Deixar de fora, por ser quase só aparência | Aprovei | Conferido depois: muda o erro em 0,2 |
+| Melhorar o resultado | Pesquisar o que os primeiros colocados fizeram | Recusei: quis testar as minhas ideias | Pesquisa parada. Um resumo do 1º lugar chegou a aparecer e não foi usado |
+| Preço do gás | Não tinha lido a base | Perguntei se ela importa para o consumo | Testado: piora o erro; ficou de fora |
 | Referência externa | Comparar só com a linha de base | Pedi para comparar com as soluções do Kaggle | Nos mesmos meses, 12% a mais de erro que o 39º lugar |
