@@ -22,9 +22,9 @@ FORMAS = {"nevou (sim ou não)": lambda cm: (cm > 0.1).astype(float), "quantidad
 def prever_com(treino, teste, neve=None):
     """`neve` é uma série já transformada, com o índice dos dados. O modelo aplica log1p, então aqui desfazemos."""
     if neve is None:
-        return prever(treino, teste, neve=None)
+        return prever(treino, teste, neve=None, memoria=None)
     treino, teste = (x.assign(neve_testada=np.expm1(neve[x.index])) for x in (treino, teste))
-    return prever(treino, teste, neve="neve_testada")
+    return prever(treino, teste, neve="neve_testada", memoria=None)
 
 
 def carregar():

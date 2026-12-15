@@ -26,9 +26,9 @@ def main():
     print(f"Ajuste: {len(treino):,} linhas | Teste: {len(teste):,} linhas | valor médio {teste.target.mean():.1f}\n")
     previsoes = {
         "linha de base": teste.regua,
-        "aprende com o MEDIDO, prevê com o previsto": prever(treino, teste, MEDIDO, PREVISTO, neve=None),
-        "aprende com o PREVISTO, prevê com o previsto": prever(treino, teste, PREVISTO, PREVISTO, neve=None),
-        "impossível na vida real: medido nos dois": prever(treino, teste, MEDIDO, MEDIDO, neve=None),
+        "aprende com o MEDIDO, prevê com o previsto": prever(treino, teste, MEDIDO, PREVISTO, neve=None, memoria=None),
+        "aprende com o PREVISTO, prevê com o previsto": prever(treino, teste, PREVISTO, PREVISTO, neve=None, memoria=None),
+        "impossível na vida real: medido nos dois": prever(treino, teste, MEDIDO, MEDIDO, neve=None, memoria=None),
     }
     erro = pd.DataFrame({n: (teste.target - p).abs() for n, p in previsoes.items()})
     quem = teste.is_business.map({0: "residência", 1: "empresa"})

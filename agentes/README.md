@@ -38,6 +38,7 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Diferença entre estações | Não tinha olhado o rendimento por mês | Perguntei se ela estava sendo considerada | O mesmo sol rende de 4 a 5 vezes menos em dezembro |
 | Neve | Suspeitou de neve no painel | Apontei que a neve também vem com sol mais fraco e pedi o teste com o sol medido | Os dois efeitos existem e foram separados |
 | Janela da neve | 3 dias | Pedi para testar vários tempos, em horas | 96 horas |
+| Memória de 14 dias | Média simples do rendimento recente | Desconfiei que 14 dias fossem demais e que houvesse vazamento | Prova contra vazamento virou teste do projeto; dar mais peso aos dias recentes empatou |
 
 **Erros da IA no caminho:**
 - Disse que o tempo medido só servia para entender erros. O que já passou também pode entrar na previsão, como a neve.

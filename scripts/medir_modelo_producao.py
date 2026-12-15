@@ -6,14 +6,12 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
-from enefit.montar import montar  # noqa: E402
-from enefit.producao import NEVE, SOL, prever  # noqa: E402
+from enefit.producao import carregar, prever  # noqa: E402
 
 
 def main():
-    d = montar(is_consumption=0)
+    d = carregar()
     d["regua"] = regua(d)
-    d = d.dropna(subset=[SOL, NEVE, "installed_capacity"])
     treino, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
     erro = pd.DataFrame({"regua": teste.regua, "modelo": prever(treino, teste)}).sub(teste.target, axis=0).abs()
     print(f"Treino: {len(treino):,} linhas | Teste: {len(teste):,} linhas | valor médio {teste.target.mean():.1f}\n")

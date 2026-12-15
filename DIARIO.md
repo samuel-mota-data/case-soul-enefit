@@ -135,8 +135,30 @@ Regressão linear com sol previsto x potência, dia de descanso e neve. Uma para
 - **Ressalva:** já olhamos o ano de teste várias vezes. As escolhas vieram do período anterior, mas o número final pode
   estar um pouco otimista.
 
+### Memória: quanto o sol rendeu nos últimos dias
+- **Ideia:** a linha de base ganha no inverno porque copia um dia recente, quando o painel já rendia pouco. O modelo não sabia.
+- **Ingrediente:** rendimento do grupo, produção ÷ (sol previsto x potência), até dois dias antes do dia previsto.
+- **Quantos dias?** Na escolha, o erro cai de 29,4 (sem memória) para 26,6 com 7 dias e **25,8 com 14**, e volta a 26,6
+  com 30. No ano de teste, 14 dias também foi o melhor. **Decisão:** 14 dias.
+- **14 dias não é velho demais?** Lembrança velha vale menos: os mesmos 7 dias de memória erram 39,3 quando recentes e
+  42,4 quando quatro semanas mais velhos. Mas dar mais peso aos dias recentes empatou (26,0 contra 25,8 na escolha), então
+  ficou a média simples.
+- **Ela espia o futuro?** Não. `tests/test_sem_vazamento.py` estraga de propósito os dados da véspera em diante e confere
+  que nada muda. Estragando o que podia ser visto, muda, o que mostra que o teste funciona.
+- **Neve e memória juntas:** a neve avisa no dia seguinte; a memória leva cerca de duas semanas. Com a memória, a neve
+  empata no ano (38,8 sem, 39,0 com) e melhora de dezembro a fevereiro (9,3 para 8,9). Ficaram as duas.
+
+| Ano de teste | Linha de base | Modelo com neve | Com neve e memória |
+|---|---|---|---|
+| Geral | 55,6 | 43,2 | **39,0** |
+| Empresas | 52,1 | 43,8 | 37,4 |
+| Residências | 59,8 | 42,5 | 40,8 |
+| Dez, jan e fev | 2,6 · 5,0 · 20,3 | 5,8 · 7,5 · 23,2 | 3,2 · 5,4 · 19,3 |
+
+O modelo ainda perde por pouco em dezembro e janeiro. Ganha nos outros dez meses.
+
 Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `correlacao_producao.py`,
-`regressao_medido_ou_previsto.py`, `neve.py` e `neve_na_regressao.py`.
+`regressao_medido_ou_previsto.py`, `neve.py`, `neve_na_regressao.py` e `memoria_na_regressao.py`.
 
 ## Hipóteses para testar
 
@@ -146,7 +168,6 @@ Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `corr
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
-| A produção dos últimos dias corrige o inverno | Modelo com e sem esse ingrediente |
 | No consumo, vale separar dia útil e descanso em dois modelos | Um modelo com a coluna × dois modelos |
 
 ## Fontes externas

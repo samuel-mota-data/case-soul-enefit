@@ -12,7 +12,7 @@ Só entra no modelo o que já existia nessa hora.
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
 A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
-O primeiro modelo, só da produção solar, erra 43,2 contra 55,6 da linha de base nas mesmas linhas.
+O primeiro modelo, só da produção solar, erra 39,0 contra 55,6 da linha de base nas mesmas linhas.
 Ainda não há modelo do consumo nem painel.
 
 ## Como rodar do zero
@@ -26,6 +26,7 @@ pip install -r requirements.txt
 python scripts/preparar_dados.py "caminho/do/predict-energy-behavior-of-prosumers.zip"
 pytest
 python scripts/medir_linha_de_base.py
+python scripts/medir_modelo_producao.py
 ```
 
 O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
@@ -35,9 +36,9 @@ O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
 | Pasta | O que tem |
 |---|---|
 | [DIARIO.md](DIARIO.md) | Hipóteses, o que descobrimos e o que mudou |
-| `src/enefit/` | Leitura das bases e tratamentos |
+| `src/enefit/` | Leitura das bases, tratamentos, linha de base e modelo |
 | `scripts/` | Preparar os dados e as investigações |
-| `tests/` | Conferem os tratamentos |
+| `tests/` | Conferem os tratamentos e provam que não há vazamento |
 | `agentes/` | Como a IA foi usada |
 
 ## Limitações conhecidas
