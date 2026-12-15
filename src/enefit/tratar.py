@@ -2,6 +2,7 @@
 import pandas as pd
 
 UNKNOWN = 12  # condado sem localização na base
+HORA_PREVISTA = ["origin_datetime", "forecast_datetime", "hours_ahead", "data_block_id"]
 
 
 def tirar_horas_vazias(consumo: pd.DataFrame) -> pd.DataFrame:
@@ -20,8 +21,8 @@ def radiacao(tempo: pd.DataFrame, zerar_negativos: bool = False) -> pd.DataFrame
     return tempo.assign(**{c: tempo[c].clip(lower=0) for c in colunas})
 
 
-def tempo_por_condado(tempo: pd.DataFrame, pontos: pd.DataFrame) -> pd.DataFrame:
-    """4. Usa só os pontos com condado e tira a média deles, por condado e hora prevista.
+def tempo_por_condado(tempo: pd.DataFrame, pontos: pd.DataFrame, hora: list[str] = HORA_PREVISTA) -> pd.DataFrame:
+    """4. Usa só os pontos com condado e tira a média deles, por condado e hora.
 
     6. O condado 12 não tem ponto: recebe a média simples de todos os pontos com condado.
     """
@@ -32,7 +33,6 @@ def tempo_por_condado(tempo: pd.DataFrame, pontos: pd.DataFrame) -> pd.DataFrame
     com_condado = chave(pontos.dropna(subset=["county"]))[["latitude", "longitude", "county"]]
     junto = chave(tempo).merge(com_condado.astype({"county": int}), on=["latitude", "longitude"])
     junto = junto.drop(columns=["latitude", "longitude"])
-    hora = ["origin_datetime", "forecast_datetime", "hours_ahead", "data_block_id"]
     condados = junto.groupby(["county", *hora], as_index=False).mean()
     pais = junto.drop(columns="county").groupby(hora, as_index=False).mean().assign(county=UNKNOWN)
     return pd.concat([condados, pais], ignore_index=True)[condados.columns]
