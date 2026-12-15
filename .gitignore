@@ -1,0 +1,10 @@
+# Dados do Kaggle: as regras da competição não permitem redistribuir
+dados/*
+!dados/LEIA-ME.md
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+kaggle.json
