@@ -1,0 +1,43 @@
+# Case Soul · Enefit: prever a energia de quem tem painel solar
+
+Case técnico da Soul Technology, sobre a competição
+[Enefit – Predict Energy Behavior of Prosumers](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers).
+
+**Pergunta:** quanto os clientes com painel solar vão consumir e produzir amanhã, hora a hora?
+
+**Regra que guia tudo:** a previsão é feita às 11h de hoje, para o dia de amanhã.
+Só entra no modelo o que já existia nessa hora.
+
+## Situação
+
+Em andamento. Hoje o projeto lê as bases e aplica os cinco tratamentos decididos.
+Ainda não há linha de base, modelo nem painel.
+
+## Como rodar do zero
+
+Testado no Python 3.14.
+
+```
+python -m venv .venv
+.venv\Scripts\activate          (Linux/Mac: source .venv/bin/activate)
+pip install -r requirements.txt
+python scripts/preparar_dados.py "caminho/do/predict-energy-behavior-of-prosumers.zip"
+pytest
+```
+
+O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
+
+## Onde está cada coisa
+
+| Pasta | O que tem |
+|---|---|
+| [DIARIO.md](DIARIO.md) | Hipóteses, o que descobrimos e o que mudou |
+| `src/enefit/` | Leitura das bases e tratamentos |
+| `scripts/` | Preparar os dados e as investigações |
+| `tests/` | Conferem os tratamentos |
+| `agentes/` | Como a IA foi usada |
+
+## Limitações conhecidas
+
+- A base não diz onde os painéis ficam, só o condado.
+- O condado 12 ("UNKNOWN") tem consumo, mas nenhum ponto do tempo. Ainda sem tratamento.
