@@ -53,3 +53,11 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Períodos do ano | Mostrou o inverno como dezembro a fevereiro | Recusei o calendário; pedi horas de luz e clusterização, com grupos separados | O período frio vai de novembro a abril; modelos separados ganharam por pouco |
 | Valor da análise | LightGBM com os ingredientes escolhidos | Questionei se os dados crus não dariam o mesmo resultado | Testado: crus erram 55,3; com os ingredientes, 31,4 |
 | Tipos de produtor | Só empresa e residência | Pedi para agrupar pela produção e ver se a neve muda com o tamanho | Três tipos; 11 das 37 empresas se comportam como residência |
+
+## 15/12/2026 · Consumo e comparação externa
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Dia útil e descanso | Um modelo só, com a coluna de descanso | Pedi para comparar com dois modelos separados | Empate; ficou um modelo só |
+| Preço da luz | Deixar de fora, por ser quase só aparência | Aprovei | Conferido depois: muda o erro em 0,2 |
+| Referência externa | Comparar só com a linha de base | Pedi para comparar com as soluções do Kaggle | Nos mesmos meses, 12% a mais de erro que o 39º lugar |

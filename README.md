@@ -12,8 +12,9 @@ Só entra no modelo o que já existia nessa hora.
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
 A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
-O modelo da produção solar (LightGBM) erra 30,9 contra 55,6 da linha de base nas mesmas linhas, e ganha nos doze meses.
-Ainda não há modelo do consumo nem painel.
+São dois modelos (LightGBM). Juntos erram 42,1 contra 62,7 da linha de base: 30,9 contra 55,6 na produção e 53,2 contra 69,7 no
+consumo. Ganham da linha de base nos doze meses do ano de teste.
+Ainda não há painel.
 
 ## Como rodar do zero
 
@@ -27,6 +28,7 @@ python scripts/preparar_dados.py "caminho/do/predict-energy-behavior-of-prosumer
 pytest
 python scripts/medir_linha_de_base.py
 python scripts/medir_modelo_producao.py
+python scripts/medir_tudo.py  # produção e consumo juntos; leva uns 15 minutos
 ```
 
 O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).

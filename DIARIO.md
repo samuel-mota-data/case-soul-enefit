@@ -237,6 +237,79 @@ A base não traz cliente por cliente. São 68 grupos no período de escolha (con
 Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `periodos_do_ano.py`, `lightgbm_producao.py`,
 `dados_crus_ou_ingredientes.py`, `grupos_de_produtores.py` e `grupos_no_modelo.py`.
 
+## 15/12/2026 · Consumo
+
+### O que anda junto e o que é candidato a causa
+Consumo aqui é o que o cliente puxa da rede, já descontado o que o painel dele gerou. Teste:
+`scripts/investigacoes/correlacao_consumo.py`, com o tempo medido. "Situação igual" compara o mesmo produtor, mês e hora.
+
+| Fator | Quem | Tudo junto | Situação igual |
+|---|---|---|---|
+| Temperatura | residência | −0,30 | **−0,57** |
+| Temperatura | empresa | −0,09 | −0,18 |
+| Sol | residência | −0,66 | −0,41 |
+| Sol | empresa | −0,19 | −0,39 |
+| Dia de descanso | empresa | −0,40 | −0,49 |
+| Preço da luz | empresa | 0,31 | 0,08 |
+
+- **Frio:** à noite, em dia útil, a residência puxa 3 vezes mais abaixo de -10 °C (165) do que entre 12 e 16 °C (54). A
+  empresa vai de 129 a 83.
+- **Preço:** quase só aparência. A luz fica cara na hora em que todos consomem. Conferência: quem tem contrato Spot paga o
+  preço da hora e quem tem Fixo não, mas nas empresas os dois reagem igual (+2,9% e +3,7% para cada 100 €/MWh a mais).
+- **Decisão:** começar com frio, sol e descanso, sem o preço.
+
+### Memória e modelo
+- **Quantos dias lembrar?** A média dos 3 últimos dias do mesmo tipo é a melhor (62,4 na escolha). Com 1 dia erra 66,7 e com
+  15 erra 74,1. É bem menos que os 14 dias da produção.
+
+| Passo | Escolha | Ano de teste |
+|---|---|---|
+| Linha de base | 68,6 | 69,6 |
+| Média dos 3 últimos dias do mesmo tipo | 62,5 | 63,0 |
+| LightGBM com frio, sol e descanso, sem memória da hora | 78,1 | 82,2 |
+| + memória da mesma hora | 61,4 | 58,3 |
+| **+ o que muda amanhã em relação aos dias lembrados** | **54,1** | **53,2** |
+| + memórias de 1 e 7 dias | 54,7 | 52,6 |
+| + qual é o produtor | 54,3 | 52,6 |
+
+- **A virada:** o modelo sabia que amanhã faria -5 °C, mas não que nos dias lembrados fazia +3 °C. As colunas `mudou_frio` e
+  `mudou_sol` contam essa diferença. Nas residências o erro caiu de 22,5 para 17,4.
+- **Preço, conferido:** com ele o erro vai de 57,1 para 56,9. Ficou de fora.
+- **Dois modelos, um para dia útil e outro para descanso:** melhoram na escolha (65,8 para 64,7) e pioram no teste (57,1 para
+  57,9). Ficou um modelo só, com a coluna `dia_de_descanso`.
+- **Decisão:** a versão com 9 ingredientes. As maiores empataram, e esta foi a melhor na escolha.
+
+Teste: `scripts/investigacoes/lightgbm_consumo.py`.
+
+### Produção e consumo juntos
+| Ano de teste | Linha de base | Modelo | Modelo, treinado de novo a cada mês |
+|---|---|---|---|
+| **Tudo** | 62,7 | **42,1** | 41,5 |
+| Consumo, empresas | 105,3 | 83,6 | 82,3 |
+| Consumo, residências | 27,7 | 17,4 | 17,3 |
+| Produção, empresas | 52,1 | 31,4 | 30,6 |
+| Produção, residências | 59,8 | 30,3 | 30,2 |
+
+- **33% menos erro que a linha de base**, e ganha dela nos doze meses, na produção e no consumo.
+- **Onde mais erra:** no consumo das empresas. É o próximo lugar para melhorar.
+
+### Comparação com o Kaggle
+A nota final usa fevereiro a abril de 2024, que não está na base. A comparação possível é com o 39º lugar, que publicou o
+erro dele em três períodos que estão. Medimos o nosso nos mesmos meses, com todas as linhas, treinando só com o passado.
+
+| Período | Linha de base | 39º lugar | Nosso | Diferença |
+|---|---|---|---|---|
+| Set a nov/2022 | 50,5 | 29,7 | 32,7 | +10% |
+| Out/2022 a jan/2023 | 41,1 | 26,3 | 29,8 | +13% |
+| Mar a mai/2023 | 90,4 | 51,0 | 57,8 | +13% |
+
+- **Leitura:** com a mesma diferença na nota final, ficaríamos perto do 350º lugar entre 2.293 equipes, numa faixa do 270º ao
+  800º. É uma estimativa, não uma nota: os meses são outros.
+- **O que ele tem e nós não:** a média de vários modelos. Nós usamos um para a produção e um para o consumo, fáceis de
+  explicar.
+
+Testes: `scripts/medir_tudo.py` e `scripts/investigacoes/comparar_com_kaggle.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -245,7 +318,7 @@ Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `peri
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
-| No consumo, vale separar dia útil e descanso em dois modelos | Um modelo com a coluna × dois modelos |
+| Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
 
 ## Fontes externas
 
@@ -253,3 +326,4 @@ Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `peri
 - [ERR News: média do dia e horário do pico](https://news.err.ee/1608749038/regulator-no-wrongdoing-in-august-s-4-000-per-mwh-electricity-price)
 - [Natural Earth: contorno dos países](https://www.naturalearthdata.com/)
 - Feriados: [ERR News (2022)](https://news.err.ee/1608404147/over-half-of-estonia-s-national-holidays-fall-on-weekends-in-2022) e [Office Holidays (2023)](https://www.officeholidays.com/countries/estonia/2023)
+- [Solução do 39º lugar](https://github.com/JiangJiaWei1103/Enefit-39th-Place-Solution) e [placar final da competição](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/leaderboard)
