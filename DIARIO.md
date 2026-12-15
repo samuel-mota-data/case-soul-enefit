@@ -53,6 +53,34 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
   produção dele (0,357, contra 0,340 da média do país), diferença pequena demais para dizer que ele fica lá.
 - **Decisão:** média simples dos 49 pontos, por ser a mais fácil de explicar. O sol de Harjumaa fica como teste.
 
+## 15/12/2026 · Linha de base
+
+**O que se conhece às 11h:** nos arquivos de teste do Kaggle, para prever o dia 31 o consumo mais novo é o do dia 29.
+Por isso só dá para copiar de 2 dias antes para trás. Copiar de 1 dia antes seria vazamento.
+
+**Como medimos:** erro médio absoluto, de jun/2022 a mai/2023. O que precisou ser escolhido ou ajustado usou só o
+período anterior (set/2021 a mai/2022).
+
+| Tentativa | Ideia | Erro |
+|---|---|---|
+| 1 | Copiar 2 dias antes | 88,8 |
+| 2 | Copiar 7 dias antes | 69,1 |
+| 3 | Escolher nos dados a melhor distância para cada dia da semana | 63,7 |
+| 4 | A mesma escolha, separada também por tipo de cliente e sentido | 64,9 |
+| 5 | Separar dia útil de fim de semana e copiar o último dia conhecido do mesmo tipo | **62,7** |
+| 6 | Regressão linear com as cópias de 2 a 7 dias | 59,0 |
+
+- **Descoberta:** no consumo, o que pesa é o tipo do dia, não a distância. Copiar um dia do mesmo tipo erra de 51 a 79;
+  de tipo diferente, de 138 a 166 (período de escolha).
+- **Mais detalhe piorou:** a tentativa 4 tem mais escolhas que a 3 e erra mais no ano seguinte. É sinal de overfitting.
+- **Produção solar:** nenhuma distância se destaca. O calendário não explica o sol.
+- **Decisão:** a linha de base é a tentativa 5. Segunda e terça copiam a sexta; quarta a sexta, 2 dias antes; sábado e domingo,
+  o domingo anterior. Cabe em uma frase e não tem nada ajustado aos dados.
+- **Onde ela erra:** 15% do valor médio no consumo e 50% na produção. A produção é onde a previsão do tempo deve ajudar.
+- **Ressalva:** comparamos as seis tentativas no mesmo ano em que o modelo será medido.
+
+Testes: `scripts/medir_linha_de_base.py` e `scripts/investigacoes/regra_por_dia_da_semana.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -61,6 +89,7 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
+| Feriado se comporta como fim de semana | Linha de base atual × linha de base com feriados |
 
 ## Fontes externas
 

@@ -11,7 +11,8 @@ Só entra no modelo o que já existia nessa hora.
 ## Situação
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
-Também mede duas linhas de base (copiar 2 ou 7 dias antes). Ainda não há modelo nem painel.
+A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
+Ainda não há modelo nem painel.
 
 ## Como rodar do zero
 

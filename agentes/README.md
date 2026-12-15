@@ -13,7 +13,16 @@
 | Tempo por condado | Média dos pontos | Questionei: pontos distantes podem ter tempo diferente | Hipótese nova: média, menor e maior |
 | Pontos sem condado | Tirar | Perguntei se não haveria painel no mar e pedi certeza | Teste novo; conferiu no mapa o ponto em dúvida |
 | Relógio dos preços | Somar 1 hora | Só aceitei depois de entender o motivo e ver a fonte oficial | Somar 1 hora |
+| Condado 12 | Média do país | Perguntei se o jeito de calcular a média muda algo e se outro condado se parece com ele | Três médias empatam; nenhum condado é parecido o bastante; média simples |
 
 **Erro da IA no caminho:** a primeira versão do teste dos pontos do mar deu um sinal falso em Läänemaa (0,63 para
 um ponto a mais de 100 km). Esse condado produz bem menos por kW que os outros, e a conta não descontava isso.
 Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
+
+## 15/12/2026 · Linha de base
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Que dia copiar | Copiar sempre 7 dias antes | Propus separar o fim de semana, buscar a melhor distância para cada dia e copiar a sexta na segunda, com cuidado para não cair em overfitting | Linha de base nova: último dia conhecido do mesmo tipo. Erro de 69,1 para 62,7 |
+
+**Palpite errado da IA:** que copiar 2 dias antes seria melhor para a produção solar. Deu quase empate.
