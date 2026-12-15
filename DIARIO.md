@@ -365,14 +365,17 @@ Teste: `scripts/investigacoes/gas.py`.
 ### Os cinco piores dias
 | Dia | Erro | O que houve |
 |---|---|---|
-| 06/04/2023 | 13,6 | Menos sol que o previsto |
-| 15/03/2023 | 11,3 | Mais sol que o previsto |
-| 07/05/2023 | 10,5 | Mais sol que o previsto |
-| 10/04/2023 | 10,3 | Mais sol que o previsto |
+| 06/04/2023 | 13,6 | 19% menos sol que o previsto; o modelo previu 2,5 vezes a produção real |
+| 15/03/2023 | 11,3 | 19% mais sol, com 7 cm de neve em 96 horas; previu 46% da produção real |
+| 07/05/2023 | 10,5 | 11% mais sol; previu 70% |
+| 10/04/2023 | 10,3 | 14% mais sol; previu 77% |
 | 23/12/2022 | 8,9 | Véspera de Natal: empresas consumiram 27 MWh por hora, e o modelo previu 35 |
 
 - **Primeira leitura, errada:** três desses dias ficam perto de feriado, e parecia ser isso. Abrindo por grupo, em quatro deles o
-  erro veio da previsão do tempo.
+  erro começa na produção solar.
+- **Segunda leitura, incompleta:** culpar só a previsão do tempo. O sol fugiu do previsto mais que o normal (na metade dos dias da
+  primavera, a diferença fica entre −5% e +6%), mas o erro da produção foi bem maior. Explica parte. Em 15/03, a neve
+  provavelmente fez o modelo esperar painel coberto.
 - **Véspera de feriado em dia útil:** erra 7,1, contra 2,8 num dia útil comum. São só 5 dias: é pista, não prova.
 - **Decisão:** esses dias ficam na base. Em produção eles também vão acontecer.
 
