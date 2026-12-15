@@ -45,7 +45,13 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
 - **Teste:** `scripts/investigacoes/condado_12.py`. Três médias (cada ponto pesa igual, cada condado pesa igual, peso
   pela capacidade instalada) empatam: ligação com a produção de 0,340, 0,338 e 0,343.
 - **Achado:** o sol explica pouco a produção dele em qualquer conta. Nos outros condados, com o próprio sol, a ligação vai de 0,64 a 0,85.
-- **Decisão:** média simples dos 49 pontos, por ser a mais fácil de explicar. Não dá para afirmar onde ele fica.
+- **Hipótese:** algum outro condado se parece com ele, e daria para usar o tempo de lá?
+- **Teste:** `scripts/investigacoes/parecidos_com_o_12.py`, só com empresas no contrato Spot. Tartu e Harjumaa são os mais
+  próximos, mas nenhum é parecido de verdade: o condado 12 tem o maior consumo por ponto (53, contra 33 em Tartu) e a
+  menor produção por kW instalado (0,017, contra 0,039).
+- **Cuidado:** parecido no comportamento não quer dizer perto no mapa. O sol de Harjumaa combina um pouco mais com a
+  produção dele (0,357, contra 0,340 da média do país), diferença pequena demais para dizer que ele fica lá.
+- **Decisão:** média simples dos 49 pontos, por ser a mais fácil de explicar. O sol de Harjumaa fica como teste.
 
 ## Hipóteses para testar
 
@@ -54,6 +60,7 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
 | A média dos pontos esconde diferenças dentro do condado | Só a média × média, menor e maior |
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
+| O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
 
 ## Fontes externas
 
