@@ -24,5 +24,6 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Assunto | A IA propôs | O que eu fiz | Resultado |
 |---|---|---|---|
 | Que dia copiar | Copiar sempre 7 dias antes | Propus separar o fim de semana, buscar a melhor distância para cada dia e copiar a sexta na segunda, com cuidado para não cair em overfitting | Linha de base nova: último dia conhecido do mesmo tipo. Erro de 69,1 para 62,7 |
+| Feriados | Não tinha tratado na linha de base; listou como hipótese | Lembrei dos feriados e sugeri tirar | Feriado é igual a domingo; em vez de tirar, marcar como dia de descanso |
 
 **Palpite errado da IA:** que copiar 2 dias antes seria melhor para a produção solar. Deu quase empate.

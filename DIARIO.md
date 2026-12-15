@@ -81,6 +81,14 @@ período anterior (set/2021 a mai/2022).
 
 Testes: `scripts/medir_linha_de_base.py` e `scripts/investigacoes/regra_por_dia_da_semana.py`.
 
+### Feriados
+- **Hipótese:** feriado se comporta como fim de semana.
+- **Teste:** `scripts/investigacoes/feriados.py`, no consumo das empresas, com os 9 feriados que caíram em dia útil. Média
+  de 20.029 por hora no feriado, 28.682 num dia útil próximo e 20.291 no domingo. A queda é de 31%.
+- **Efeito:** nesses dias a linha de base erra 263, contra 108 num dia útil comum.
+- **Decisão:** não tirar os feriados, e sim marcar. A coluna `dia_de_descanso` vale 1 no fim de semana e no feriado.
+  Tirar deixaria esses dias sem previsão, e o dado deles está certo. A linha de base não muda.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -89,10 +97,11 @@ Testes: `scripts/medir_linha_de_base.py` e `scripts/investigacoes/regra_por_dia_
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
-| Feriado se comporta como fim de semana | Linha de base atual × linha de base com feriados |
+| No consumo, vale separar dia útil e descanso em dois modelos | Um modelo com a coluna × dois modelos |
 
 ## Fontes externas
 
 - [Autoridade de Concorrência da Estônia: preço de 17/08/2022](https://aastaraamat.konkurentsiamet.ee/en/annual-report-2022-electricity/competition-authority-examined-reasons-high-power-exchange-prices)
 - [ERR News: média do dia e horário do pico](https://news.err.ee/1608749038/regulator-no-wrongdoing-in-august-s-4-000-per-mwh-electricity-price)
 - [Natural Earth: contorno dos países](https://www.naturalearthdata.com/)
+- Feriados: [ERR News (2022)](https://news.err.ee/1608404147/over-half-of-estonia-s-national-holidays-fall-on-weekends-in-2022) e [Office Holidays (2023)](https://www.officeholidays.com/countries/estonia/2023)
