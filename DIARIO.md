@@ -310,6 +310,33 @@ erro dele em três períodos que estão. Medimos o nosso nos mesmos meses, com t
 
 Testes: `scripts/medir_tudo.py` e `scripts/investigacoes/comparar_com_kaggle.py`.
 
+## 15/12/2026 · Comprar ou vender: consumo e produção somados
+
+- **Por que olhar:** o consumo é o ponto de partida do case. Somamos os dois lados para ver o que a distribuidora enfrenta de
+  verdade: o saldo, que é consumo menos produção.
+- **Descoberta:** em maio, ao meio-dia, o grupo devolvia 8 MWh em 2022 e devolve 46 em 2023. Em maio de 2023 isso aconteceu
+  em 30 dos 31 dias, e em 13 deles o dia inteiro fechou devolvendo.
+- **Quem mudou:** das 11h às 15h de maio, as residências foram de 14 para 31 MWh devolvidos por hora. As empresas ainda
+  puxavam 6 e passaram a devolver 12,5.
+- **O que explica:** a potência instalada foi de 71 para 148 MW entre set/2021 e mai/2023, e os pontos, de 3.159 para 7.457.
+  Maio de 2023 também teve 13% mais sol medido que o de 2022.
+- **A pergunta mudou:** de "quanto vão consumir?" para "amanhã, em cada hora, compro ou vendo?".
+
+| Às 11h da véspera, jun/2022 a mai/2023 | Linha de base | Modelo |
+|---|---|---|
+| Erro do saldo, MWh por hora | 6,0 | **2,9** |
+| Horas devolvendo que ele avisou | 76% | **89%** |
+| Avisos que estavam certos | 75% | **92%** |
+| Energia errada no ano, ao preço da hora | € 8,4 mi | **€ 4,1 mi** |
+
+- **Por que o erro cai mais que os 33% de antes:** somando todos, parte dos erros de um cliente cancela os de outro.
+- **Preço:** em abril e maio de 2023, a energia que sobrou valia em média € 36 por MWh, e a que faltou, € 77. Um ano antes
+  eram € 107 e € 127.
+- **Limites:** a base só tem clientes com painel solar e não traz o preço do desbalanço. Os euros medem o valor da energia
+  prevista errado, não a multa nem a economia.
+
+Teste: `scripts/investigacoes/comprar_ou_vender.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

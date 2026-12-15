@@ -47,3 +47,5 @@ O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
 
 - A base não diz onde os painéis ficam, só o condado.
 - O condado 12 ("UNKNOWN") não tem localização. Usa o tempo médio do país, que explica pouco a produção dele.
+- A base só tem clientes com painel solar. O saldo (comprar ou vender) vale para esse grupo, não para todos os clientes.
+- O preço do desbalanço não está na base. Os valores em euros usam o preço da bolsa na hora.
