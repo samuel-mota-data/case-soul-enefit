@@ -381,6 +381,37 @@ Teste: `scripts/investigacoes/gas.py`.
 
 Testes: `scripts/simular_ao_vivo.py` e `scripts/investigacoes/piores_dias.py`.
 
+## 15/12/2026 · Grupos pelo jeito de consumir
+
+Pergunta: o consumo das empresas é 54% do erro que sobrou. Separar os clientes pelo comportamento ajuda?
+
+- **Como:** k-médias com 48 números por grupo (cada hora, em dia útil e em descanso, em relação ao nível dele), sem dizer quem é
+  empresa. Para prever um mês, só entram os meses anteriores. O ano de teste não foi aberto.
+
+| Tipo | Quem caiu nele | No descanso |
+|---|---|---|
+| Para no descanso | 17 grupos de empresas | cai 41% |
+| Diminui no descanso | 17 grupos de empresas | cai 20% |
+| Igual todo dia | 31 grupos de residências e 3 de empresas | sobe 5% |
+
+- **Não confundir:** na produção solar, 11 grupos de empresas pareciam residência. No consumo são 3.
+
+| No modelo, período de escolha | Erro do consumo | Ganho: fica entre, em 95% das vezes |
+|---|---|---|
+| Atual | 54,14 | |
+| Empresa com jeito de residência vira residência | 54,05 | −0,07 e 0,23 |
+| + tipo | 53,85 | 0,04 e 0,55 |
+| + o jeito em números | **53,60** | 0,09 e 0,97 |
+| Um modelo por tipo | 55,67 | −3,16 e −0,12 |
+
+- **Leitura:** o melhor ganho é de 1%, e foram sete tentativas, então parte pode ser sorte. A memória dos últimos dias já contava
+  quase tudo. Modelos separados pioram: cada um fica com menos dados. Nada disso entrou no modelo ainda.
+- **Descoberta:** um grupo só, o 10 (Ida-Virumaa), faz 5% do consumo das empresas e **20% do erro**. Ele consumia cerca de
+  450 kWh por hora até o Natal de 2021 e passou de 2.300 em duas semanas. Depois alterna semanas altas e baixas. A base não diz o
+  motivo. Se errasse na proporção dos outros, o erro das empresas cairia 16%.
+
+Testes: `scripts/investigacoes/grupos_no_consumo.py` e `scripts/investigacoes/onde_esta_o_erro.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

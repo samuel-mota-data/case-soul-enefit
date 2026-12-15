@@ -63,4 +63,5 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Melhorar o resultado | Pesquisar o que os primeiros colocados fizeram | Recusei: quis testar as minhas ideias | Pesquisa parada. Um resumo do 1º lugar chegou a aparecer e não foi usado |
 | Preço do gás | Não tinha lido a base | Perguntei se ela importa para o consumo | Testado: piora o erro; ficou de fora |
 | Uso ao vivo | Só media o erro no ano de teste | Pedi que funcione com dados novos, meça o erro e dê o grau de confiança | Lista fixa de feriados corrigida; faixa de confiança; simulação dia a dia |
+| Grupos no consumo | Só tinha testado os grupos na produção solar | Pedi para testar no consumo das empresas | Ganho de só 1%; o teste mostrou um grupo com 20% do erro das empresas |
 | Referência externa | Comparar só com a linha de base | Pedi para comparar com as soluções do Kaggle | Nos mesmos meses, 12% a mais de erro que o 39º lugar |
