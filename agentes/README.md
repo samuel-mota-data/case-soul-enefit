@@ -27,3 +27,20 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Feriados | Não tinha tratado na linha de base; listou como hipótese | Lembrei dos feriados e sugeri tirar | Feriado é igual a domingo; em vez de tirar, marcar como dia de descanso |
 
 **Palpite errado da IA:** que copiar 2 dias antes seria melhor para a produção solar. Deu quase empate.
+
+## 15/12/2026 · Produção solar
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Escolher ingredientes | Colocar um por vez e medir | Pedi para separar correlação de causalidade antes | Temperatura era aparência; dia de descanso resistiu |
+| Dado para estudar causa | Usou o sol previsto | Corrigi: para causa, só o sol medido | Teste refeito com o medido; a conclusão se manteve |
+| Dado para treinar | Sol previsto | Sugeri o medido também na regressão | Testados os dois: quase empate, ficou o previsto |
+| Diferença entre estações | Não tinha olhado o rendimento por mês | Perguntei se ela estava sendo considerada | O mesmo sol rende de 4 a 5 vezes menos em dezembro |
+| Neve | Suspeitou de neve no painel | Apontei que a neve também vem com sol mais fraco e pedi o teste com o sol medido | Os dois efeitos existem e foram separados |
+| Janela da neve | 3 dias | Pedi para testar vários tempos, em horas | 96 horas |
+
+**Erros da IA no caminho:**
+- Disse que o tempo medido só servia para entender erros. O que já passou também pode entrar na previsão, como a neve.
+- O primeiro teste da neve misturou grupos diferentes e mostrou queda só nas residências. Comparando cada grupo com ele
+  mesmo, a queda aparece nos dois.
+- Disse que a neve tinha resolvido o inverno. Ela ajudou, mas o modelo ainda perde da linha de base de dezembro a fevereiro.

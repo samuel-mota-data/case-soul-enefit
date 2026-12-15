@@ -89,6 +89,55 @@ Testes: `scripts/medir_linha_de_base.py` e `scripts/investigacoes/regra_por_dia_
 - **Decisão:** não tirar os feriados, e sim marcar. A coluna `dia_de_descanso` vale 1 no fim de semana e no feriado.
   Tirar deixaria esses dias sem previsão, e o dado deles está certo. A linha de base não muda.
 
+## 15/12/2026 · Produção solar: correlação, causa e primeiro modelo
+
+A produção vem primeiro porque é onde a linha de base mais erra. Escolhas feitas de set/2021 a mai/2022.
+
+### O que anda junto e o que é candidato a causa
+Para causa usamos o tempo **medido**; para prever, só o **previsto**. A produção é dividida pela potência instalada.
+Comparamos horas com o mesmo sol, na mesma hora e mês. Se a correlação some, era aparência.
+
+| Fator (tempo medido) | Tudo junto | Mesmo sol, hora e mês | Leitura |
+|---|---|---|---|
+| Sol | 0,81 | (é a base) | Causa física |
+| Temperatura | 0,34 | 0,01 | Aparência: o sol aquece o ar e gera energia |
+| Dia de descanso | 0,08 | 0,09 | Resiste: empresas mandam 31% a mais, residências 0% |
+
+- Sol sozinho tem 0,41 com a produção total. Sol x potência instalada, 0,87.
+- **Limite:** são dados observados, não um experimento. Dizemos "candidato a causa", não "causa provada".
+
+### Aprender com o sol medido ou com o previsto?
+Quase empate no ano de teste: 43,6 com o medido e 43,2 com o previsto. Ficamos com o previsto, o mesmo tipo de dado que o
+modelo recebe na hora de prever. Com o sol exato de amanhã, o que é impossível, o erro seria 42,7: a previsão do tempo
+custa pouco, e a melhora tem que vir de outros ingredientes.
+
+### Neve
+- **Pista:** o mesmo sol rende 0,52 em setembro e 0,12 em dezembro (produção ÷ sol previsto x potência).
+- **A neve só acompanha um sol mais fraco?** Em parte. A correlação da neve caindo com o sol medido é de −0,27 na mesma
+  hora e mês, e −0,14 com a mesma nuvem.
+- **E com o mesmo sol medido?** Cada grupo comparado com ele mesmo, no mesmo mês: com neve nos 3 dias antes, a produção
+  cai 37% nas empresas e 31% nas residências. Com a mesma temperatura, a queda continua (48% e 39%).
+- **Leitura:** candidata a causa, com a neve cobrindo o painel. A base não informa se o painel estava coberto.
+- **Quantas horas somar?** Testamos 12 janelas, de 6 horas a 30 dias. No primeiro inverno as melhores são 96 e 120 horas;
+  no segundo, 72 horas, com 96 logo atrás. Janela longa piora. **Decisão:** 96 horas, até as 10h da véspera.
+
+### Resultado do primeiro modelo
+Regressão linear com sol previsto x potência, dia de descanso e neve. Uma para empresas e outra para residências.
+
+| Ano de teste (jun/2022 a mai/2023) | Linha de base | Modelo |
+|---|---|---|
+| Geral | 55,6 | **43,2** |
+| Empresas | 52,1 | 43,8 |
+| Residências | 59,8 | 42,5 |
+| Dez, jan e fev | 2,6 · 5,0 · 20,2 | 5,8 · 7,5 · 23,2 |
+
+- **Onde ainda perde:** de dezembro a fevereiro. A neve diminuiu o erro, mas não o bastante para passar a linha de base.
+- **Ressalva:** já olhamos o ano de teste várias vezes. As escolhas vieram do período anterior, mas o número final pode
+  estar um pouco otimista.
+
+Testes: `scripts/medir_modelo_producao.py` e, em `scripts/investigacoes/`, `correlacao_producao.py`,
+`regressao_medido_ou_previsto.py`, `neve.py` e `neve_na_regressao.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -97,6 +146,7 @@ Testes: `scripts/medir_linha_de_base.py` e `scripts/investigacoes/regra_por_dia_
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
+| A produção dos últimos dias corrige o inverno | Modelo com e sem esse ingrediente |
 | No consumo, vale separar dia útil e descanso em dois modelos | Um modelo com a coluna × dois modelos |
 
 ## Fontes externas

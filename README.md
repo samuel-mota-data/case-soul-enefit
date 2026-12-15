@@ -12,7 +12,8 @@ Só entra no modelo o que já existia nessa hora.
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
 A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
-Ainda não há modelo nem painel.
+O primeiro modelo, só da produção solar, erra 43,2 contra 55,6 da linha de base nas mesmas linhas.
+Ainda não há modelo do consumo nem painel.
 
 ## Como rodar do zero
 
