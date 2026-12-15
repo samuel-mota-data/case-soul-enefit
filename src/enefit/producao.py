@@ -1,18 +1,29 @@
-"""Modelo da produção solar: regressão linear, uma para empresas e outra para residências.
+"""Produção solar: os ingredientes e os dois modelos.
 
-Ingredientes: sol previsto x potência instalada, com pesos extras para o dia de descanso, a neve recente e o
-rendimento do grupo nos últimos dias.
+- Regressão linear: sol previsto x potência, com pesos para descanso, neve e rendimento recente. Serve de comparação.
+- LightGBM (`arvores.py`) com as colunas de `COLUNAS`. É o modelo escolhido.
 """
 import numpy as np
 import pandas as pd
 
+from enefit.calendario import horas_de_luz
+from enefit.ler import ler
 from enefit.linha_de_base import ATRASO_MINIMO
 from enefit.montar import montar
+from enefit.tratar import UNKNOWN
 
 SOL = "surface_solar_radiation_downwards"
 NEVE = "neve_96h"
 MEMORIA = "rendimento_14d"
 DIAS_DE_MEMORIA = 14  # escolhido em scripts/investigacoes/memoria_na_regressao.py
+
+# O que o LightGBM enxerga. Cada entrada foi testada em scripts/investigacoes/lightgbm_producao.py e grupos_no_modelo.py.
+COLUNAS = [
+    SOL, "direct_solar_radiation", "cloudcover_total", "cloudcover_low", "temperature",  # tempo previsto
+    "luz", "hora", "dia_de_descanso",  # calendário
+    NEVE, MEMORIA,  # passado recente
+    "installed_capacity", "is_business", "prediction_unit_id",  # quem é o produtor
+]
 
 
 def ingredientes(d: pd.DataFrame, sol: str = SOL, neve: str | None = NEVE, memoria: str | None = MEMORIA) -> np.ndarray:
@@ -54,4 +65,8 @@ def rendimento_recente(d: pd.DataFrame, dias: int) -> pd.Series:
 def carregar() -> pd.DataFrame:
     """Tabela da produção com todos os ingredientes. Saem só as linhas sem previsão do tempo, sem cliente ou sem passado."""
     d = montar(is_consumption=0).dropna(subset=[SOL, NEVE, "installed_capacity"])
+    pontos = ler("pontos").dropna(subset=["county"])
+    latitude = pontos.groupby(pontos.county.astype(int)).latitude.mean()
+    latitude[UNKNOWN] = pontos.latitude.mean()
+    d["luz"] = horas_de_luz(d.datetime, d.county.map(latitude))
     return d.assign(**{MEMORIA: rendimento_recente(d, DIAS_DE_MEMORIA)}).dropna(subset=[MEMORIA])
