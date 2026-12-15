@@ -9,10 +9,13 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.calendario import FERIADOS  # noqa: E402
+from enefit.calendario import feriados  # noqa: E402
 from enefit.ler import ler  # noqa: E402
 from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
+
+FERIADOS = feriados([2021, 2022, 2023])
+FERIADOS = FERIADOS[(FERIADOS >= "2021-09-01") & (FERIADOS < "2023-06-01")]  # o período da base
 
 
 def main():

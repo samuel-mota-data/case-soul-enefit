@@ -29,6 +29,7 @@ pytest
 python scripts/medir_linha_de_base.py
 python scripts/medir_modelo_producao.py
 python scripts/medir_tudo.py  # produção e consumo juntos; leva uns 15 minutos
+python scripts/simular_ao_vivo.py  # previsão, faixa de confiança e erro, dia a dia
 ```
 
 O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).

@@ -351,6 +351,33 @@ Teste: `scripts/investigacoes/comprar_ou_vender.py`.
 
 Teste: `scripts/investigacoes/gas.py`.
 
+## 15/12/2026 · Pronto para funcionar ao vivo?
+
+- **Número fixo encontrado:** a lista de feriados parava em maio de 2023. Em produção, nenhum feriado novo seria marcado. Agora
+  eles são calculados para qualquer ano, e um teste confere com a lista que tínhamos.
+- **Grau de confiança:** cada hora ganha uma faixa, tirada dos erros do próprio modelo na mesma hora, nos últimos 30 dias
+  conhecidos. A promessa é que o valor real caia nela em 80% das horas. Na simulação, caiu em **78%**. No pior mês completo,
+  dezembro, em 66%.
+- **Erro ao vivo:** o valor real chega dois dias depois, e o erro é comparado com o da linha de base. Em 13 de 359 dias, o modelo perdeu
+  dela na média de 7 dias. Serve de alarme.
+- **Falta:** isso é uma simulação com dados guardados. Ainda não há um serviço rodando sozinho.
+
+### Os cinco piores dias
+| Dia | Erro | O que houve |
+|---|---|---|
+| 06/04/2023 | 13,6 | Menos sol que o previsto |
+| 15/03/2023 | 11,3 | Mais sol que o previsto |
+| 07/05/2023 | 10,5 | Mais sol que o previsto |
+| 10/04/2023 | 10,3 | Mais sol que o previsto |
+| 23/12/2022 | 8,9 | Véspera de Natal: empresas consumiram 27 MWh por hora, e o modelo previu 35 |
+
+- **Primeira leitura, errada:** três desses dias ficam perto de feriado, e parecia ser isso. Abrindo por grupo, em quatro deles o
+  erro veio da previsão do tempo.
+- **Véspera de feriado em dia útil:** erra 7,1, contra 2,8 num dia útil comum. São só 5 dias: é pista, não prova.
+- **Decisão:** esses dias ficam na base. Em produção eles também vão acontecer.
+
+Testes: `scripts/simular_ao_vivo.py` e `scripts/investigacoes/piores_dias.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -359,6 +386,7 @@ Teste: `scripts/investigacoes/gas.py`.
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
+| Na véspera de feriado, as empresas consomem menos | Com e sem uma coluna de véspera, no período de escolha |
 | Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
 
 ## Fontes externas
