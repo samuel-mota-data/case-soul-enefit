@@ -51,7 +51,7 @@ def test_tempo_de_tartu_usa_a_media_dos_seus_quatro_pontos():
     tempo = ler("tempo_previsto", nrows=112 * 48)
     pontos = ler("pontos")
     saida = tratar.tempo_por_condado(tempo, pontos)
-    assert len(saida) == 15 * 48
+    assert len(saida) == 16 * 48  # 15 condados com pontos + o condado 12
     tartu = pontos[pontos.county == 11]
     hora = saida.forecast_datetime.iloc[12]
     na_mao = tempo[(tempo.forecast_datetime == hora)].assign(la=lambda d: d.latitude.round(1), lo=lambda d: d.longitude.round(1))

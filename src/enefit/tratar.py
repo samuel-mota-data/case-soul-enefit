@@ -1,5 +1,7 @@
-"""Os cinco tratamentos decididos em 15/12/2026. O porquê de cada um está no DIARIO.md."""
+"""Os tratamentos decididos na leitura das bases. O porquê de cada um está no DIARIO.md."""
 import pandas as pd
+
+UNKNOWN = 12  # condado sem localização na base
 
 
 def tirar_horas_vazias(consumo: pd.DataFrame) -> pd.DataFrame:
@@ -19,15 +21,21 @@ def radiacao(tempo: pd.DataFrame, zerar_negativos: bool = False) -> pd.DataFrame
 
 
 def tempo_por_condado(tempo: pd.DataFrame, pontos: pd.DataFrame) -> pd.DataFrame:
-    """4. Usa só os pontos com condado e tira a média deles, por condado e hora prevista."""
+    """4. Usa só os pontos com condado e tira a média deles, por condado e hora prevista.
+
+    6. O condado 12 não tem ponto: recebe a média simples de todos os pontos com condado.
+    """
     # As coordenadas vêm com ruído de ponto flutuante (57.6 x 57.599998): arredondar antes de juntar.
     def chave(df):
         return df.assign(latitude=df.latitude.round(1), longitude=df.longitude.round(1))
 
     com_condado = chave(pontos.dropna(subset=["county"]))[["latitude", "longitude", "county"]]
     junto = chave(tempo).merge(com_condado.astype({"county": int}), on=["latitude", "longitude"])
-    por = ["county", "origin_datetime", "forecast_datetime", "hours_ahead", "data_block_id"]
-    return junto.drop(columns=["latitude", "longitude"]).groupby(por, as_index=False).mean()
+    junto = junto.drop(columns=["latitude", "longitude"])
+    hora = ["origin_datetime", "forecast_datetime", "hours_ahead", "data_block_id"]
+    condados = junto.groupby(["county", *hora], as_index=False).mean()
+    pais = junto.drop(columns="county").groupby(hora, as_index=False).mean().assign(county=UNKNOWN)
+    return pd.concat([condados, pais], ignore_index=True)[condados.columns]
 
 
 def precos_no_horario_da_estonia(precos: pd.DataFrame) -> pd.DataFrame:

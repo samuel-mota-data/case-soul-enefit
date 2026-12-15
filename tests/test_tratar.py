@@ -15,15 +15,16 @@ def test_radiacao_fica_como_veio_na_versao_1_e_zera_na_versao_2():
     assert tratar.radiacao(tempo, zerar_negativos=True).direct_solar_radiation.tolist() == [0.0, 5.0]
 
 
-def test_ponto_sem_condado_fica_fora_da_media():
+def test_ponto_sem_condado_fica_fora_e_condado_12_recebe_a_media_do_pais():
     hora = pd.Timestamp("2022-06-15 12:00")
     tempo = pd.DataFrame({
-        "latitude": [58.2, 58.5000001, 57.6], "longitude": [26.7, 26.7, 23.2], "sol": [100.0, 300.0, 999.0],
+        "latitude": [58.2, 58.5000001, 59.4, 57.6], "longitude": [26.7, 26.7, 24.7, 23.2], "sol": [100.0, 300.0, 800.0, 999.0],
         "origin_datetime": hora, "forecast_datetime": hora, "hours_ahead": 1, "data_block_id": 1,
     })
-    pontos = pd.DataFrame({"latitude": [58.2, 58.5, 57.6], "longitude": [26.7, 26.7, 23.2], "county": [11, 11, None]})
+    pontos = pd.DataFrame({"latitude": [58.2, 58.5, 59.4, 57.6], "longitude": [26.7, 26.7, 24.7, 23.2], "county": [11, 11, 0, None]})
     saida = tratar.tempo_por_condado(tempo, pontos)
-    assert saida[["county", "sol"]].values.tolist() == [[11, 200.0]]
+    # O condado 12 recebe a média dos três pontos com condado: (100 + 300 + 800) / 3.
+    assert saida[["county", "sol"]].values.tolist() == [[0, 800.0], [11, 200.0], [12, 400.0]]
 
 
 def test_preco_anda_uma_hora_e_vira_o_dia():

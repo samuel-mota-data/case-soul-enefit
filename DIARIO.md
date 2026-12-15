@@ -38,6 +38,15 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
 - **Conclusão:** os preços estão no relógio da bolsa (Europa Central), 1 hora atrás.
 - **Decisão:** somar 1 hora só na base de preços, na leitura. O arquivo original não muda.
 
+### 6. Condado 12 ("UNKNOWN")
+- **Visto:** tem consumo e produção, mas a base não diz onde fica e nenhum ponto do tempo é dele. São só empresas no
+  contrato Spot, com 0,4% da capacidade instalada e 1,8% do consumo.
+- **Pergunta:** muda alguma coisa conforme o jeito de calcular a média do país?
+- **Teste:** `scripts/investigacoes/condado_12.py`. Três médias (cada ponto pesa igual, cada condado pesa igual, peso
+  pela capacidade instalada) empatam: ligação com a produção de 0,340, 0,338 e 0,343.
+- **Achado:** o sol explica pouco a produção dele em qualquer conta. Nos outros condados, com o próprio sol, a ligação vai de 0,64 a 0,85.
+- **Decisão:** média simples dos 49 pontos, por ser a mais fácil de explicar. Não dá para afirmar onde ele fica.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -45,10 +54,6 @@ De set/2021 a mai/2023, hora a hora: 2.018.352 linhas de consumo e produção, 1
 | A média dos pontos esconde diferenças dentro do condado | Só a média × média, menor e maior |
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
-
-## Em aberto
-
-- Condado 12 ("UNKNOWN"): tem consumo e 0,4% da capacidade, mas nenhum ponto do tempo. Ideia: média do país.
 
 ## Fontes externas
 

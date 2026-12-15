@@ -10,7 +10,7 @@ Só entra no modelo o que já existia nessa hora.
 
 ## Situação
 
-Em andamento. Hoje o projeto lê as bases e aplica os cinco tratamentos decididos.
+Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
 Ainda não há linha de base, modelo nem painel.
 
 ## Como rodar do zero
@@ -40,4 +40,4 @@ O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
 ## Limitações conhecidas
 
 - A base não diz onde os painéis ficam, só o condado.
-- O condado 12 ("UNKNOWN") tem consumo, mas nenhum ponto do tempo. Ainda sem tratamento.
+- O condado 12 ("UNKNOWN") não tem localização. Usa o tempo médio do país, que explica pouco a produção dele.
