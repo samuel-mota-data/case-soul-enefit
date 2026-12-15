@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from enefit import tratar
-from enefit.calendario import dia_de_descanso
+from enefit.calendario import dia_de_descanso, horas_de_luz
 from enefit.ler import BRUTOS, ler
 
 PROCESSADOS = BRUTOS.parent / "processados"
@@ -59,4 +59,8 @@ def montar(is_consumption: int) -> pd.DataFrame:
     d = d.merge(tempo, on=["county", "data_block_id", "datetime"], how="left", validate="many_to_one")
     neve = neve_acumulada(tempo_medido(), HORAS_DE_NEVE).rename(columns={"neve": f"neve_{HORAS_DE_NEVE}h"})
     d = d.assign(dia=d.datetime.dt.normalize()).merge(neve, on=["county", "dia"], how="left", validate="many_to_one").drop(columns="dia")
+    pontos = ler("pontos").dropna(subset=["county"])
+    latitude = pontos.groupby(pontos.county.astype(int)).latitude.mean()
+    latitude[tratar.UNKNOWN] = pontos.latitude.mean()
+    d["luz"] = horas_de_luz(d.datetime, d.county.map(latitude))
     return d.assign(hora=d.datetime.dt.hour, mes=d.datetime.dt.month, dia_de_descanso=dia_de_descanso(d.datetime))

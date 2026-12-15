@@ -6,11 +6,8 @@
 import numpy as np
 import pandas as pd
 
-from enefit.calendario import horas_de_luz
-from enefit.ler import ler
 from enefit.linha_de_base import ATRASO_MINIMO
 from enefit.montar import montar
-from enefit.tratar import UNKNOWN
 
 SOL = "surface_solar_radiation_downwards"
 NEVE = "neve_96h"
@@ -65,8 +62,4 @@ def rendimento_recente(d: pd.DataFrame, dias: int) -> pd.Series:
 def carregar() -> pd.DataFrame:
     """Tabela da produção com todos os ingredientes. Saem só as linhas sem previsão do tempo, sem cliente ou sem passado."""
     d = montar(is_consumption=0).dropna(subset=[SOL, NEVE, "installed_capacity"])
-    pontos = ler("pontos").dropna(subset=["county"])
-    latitude = pontos.groupby(pontos.county.astype(int)).latitude.mean()
-    latitude[UNKNOWN] = pontos.latitude.mean()
-    d["luz"] = horas_de_luz(d.datetime, d.county.map(latitude))
     return d.assign(**{MEMORIA: rendimento_recente(d, DIAS_DE_MEMORIA)}).dropna(subset=[MEMORIA])
