@@ -410,7 +410,12 @@ Pergunta: o consumo das empresas é 54% do erro que sobrou. Separar os clientes 
   450 kWh por hora até o Natal de 2021 e passou de 2.300 em duas semanas. Depois alterna semanas altas e baixas. A base não diz o
   motivo. Se errasse na proporção dos outros, o erro das empresas cairia 16%.
 
-Testes: `scripts/investigacoes/grupos_no_consumo.py` e `scripts/investigacoes/onde_esta_o_erro.py`.
+- **Hipótese: só saber o grupo já prevê melhor que a linha de base?** Não. A curva média dos 3 tipos erra 84,0; a linha de base, 68,8. Mas os 3
+  tipos são melhores que o rótulo da base, empresa ou residência (87,9). A linha de base ganha porque copia o passado do próprio cliente,
+  e o grupo só conhece a média de muitos. Por isso o grupo é ingrediente, não previsão.
+
+Testes: `scripts/investigacoes/grupos_no_consumo.py`, `scripts/investigacoes/onde_esta_o_erro.py` e
+`scripts/investigacoes/grupo_sozinho.py`.
 
 ## Hipóteses para testar
 
