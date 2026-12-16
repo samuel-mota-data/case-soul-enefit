@@ -37,18 +37,32 @@ def main():
         m = s.diff().dropna()
         print(f"{'empresa' if quem else 'residência'}: tudo junto {s.relativo.corr(s.preco_gas):.2f}; mudança da semana {m.relativo.corr(m.preco_gas):.2f} (a do frio: {m.relativo.corr(m.temperature):.2f})")
 
-    print("\n4. No modelo do consumo (erro)")
+    # Tratado como o frio: o que mudou em relação aos dias lembrados, e não o preço em si.
+    d["mudou_gas"] = d.preco_gas - consumo.mesma_hora(d.assign(target=d.preco_gas), consumo.DIAS_LEMBRADOS)
     mes = d.datetime.dt.to_period("M").astype(str)
     escolha = [m for m in sorted(mes.unique()) if "2021-12" <= m < "2022-06"]
-    opcoes = {"sem o gás": consumo.COLUNAS, "com o preço do gás": [*consumo.COLUNAS, "preco_gas"]}
-    for nome, colunas in opcoes.items():
-        erros = []
-        for m in escolha:
-            a, b = d[d.datetime < f"{m}-01"], d[mes == m]
-            erros.append((arvores.prever(arvores.treinar(a, colunas, consumo.ESCALA), b, consumo.ESCALA) - b.target).abs())
-        a, b = d[d.datetime < INICIO_DO_TESTE], d[d.datetime >= INICIO_DO_TESTE]
-        teste = (arvores.prever(arvores.treinar(a, colunas, consumo.ESCALA), b, consumo.ESCALA) - b.target).abs()
-        print(f"{nome}: escolha {pd.concat(erros).mean():.1f}; teste {teste.mean():.1f}")
+    ano_de_teste = [m for m in sorted(mes.unique()) if m >= "2022-06"]
+
+    def erro(colunas, inicio, alvo):
+        a, b = d[d.datetime < inicio], d[alvo]
+        return (arvores.prever(arvores.treinar(a, colunas, consumo.ESCALA), b, consumo.ESCALA) - b.target).abs()
+
+    print("\n4. No modelo do consumo (erro)")
+    opcoes = {"sem o gás": [], "preço do gás": ["preco_gas"], "quanto o gás mudou": ["mudou_gas"]}
+    por_mes = {}
+    for nome, extra in opcoes.items():
+        colunas = [*consumo.COLUNAS, *extra]
+        e = pd.concat([erro(colunas, f"{m}-01", mes == m) for m in escolha])
+        unico = erro(colunas, INICIO_DO_TESTE, d.datetime >= INICIO_DO_TESTE)
+        mensal = pd.concat([erro(colunas, f"{m}-01", mes == m) for m in ano_de_teste])
+        por_mes[nome] = unico.groupby(mes).mean()
+        print(f"{nome}: escolha {e.mean():.1f}; teste {unico.mean():.1f}; teste, treinado de novo a cada mês {mensal.mean():.1f}")
+
+    print("\n5. Por que o preço do gás piora? Mês a mês, e quanto do mês teve preço que o treino nunca viu")
+    visto = d.preco_gas[d.datetime < INICIO_DO_TESTE]
+    print(f"preço no treino: de {visto.min():.0f} a {visto.max():.0f}")
+    fora = ((d.preco_gas > visto.max()) | (d.preco_gas < visto.min()))[d.datetime >= INICIO_DO_TESTE].groupby(mes).mean() * 100
+    print(pd.DataFrame(por_mes).assign(**{"preço médio": d.preco_gas.groupby(mes).mean(), "% nunca visto": fora}).loc["2022-06":].round(1).to_string())
 
 
 if __name__ == "__main__":

@@ -345,8 +345,16 @@ Teste: `scripts/investigacoes/comprar_ou_vender.py`.
 - **Com o preço da luz:** andam juntos (0,80 na média da semana). De uma semana para a outra, a ligação cai para 0,41.
 - **Com o consumo:** quase nada. Quando o gás muda de uma semana para a outra, a ligação é de 0,20 nas residências e 0,11 nas
   empresas. A do frio é de −0,84 e −0,41.
-- **No modelo do consumo:** piora. O erro vai de 54,1 para 55,7 na escolha e de 53,2 para 56,8 no teste.
-- **Motivo provável:** o preço do ano de teste chega a valores que o treino nunca viu, e o modelo tira conclusões erradas.
+- **No modelo do consumo:** piora, do jeito que for colocado.
+
+| Erro do consumo | Escolha | Teste | Teste, treinado de novo a cada mês |
+|---|---|---|---|
+| Sem o gás | **54,1** | **53,2** | **52,5** |
+| Preço do gás | 55,7 | 56,8 | 53,8 |
+| Quanto o gás mudou desde os dias lembrados | 56,1 | 54,1 | 52,8 |
+
+- **Por que piora:** o treino viu preços de 46 a 129 €/MWh. Em julho e agosto de 2022 o mês inteiro ficou acima disso, e esses dois
+  meses somam cerca de metade da piora (44,6 para 56,0 e 48,3 para 59,9). Não explica tudo: no período de escolha ele também piora.
 - **Decisão:** fora do modelo.
 
 Teste: `scripts/investigacoes/gas.py`.
