@@ -109,7 +109,8 @@ Comparamos horas com o mesmo sol, na mesma hora e mês. Se a correlação some, 
 ### Aprender com o sol medido ou com o previsto?
 Quase empate no ano de teste: 43,6 com o medido e 43,2 com o previsto. Ficamos com o previsto, o mesmo tipo de dado que o
 modelo recebe na hora de prever. Com o sol exato de amanhã, o que é impossível, o erro seria 42,7: a previsão do tempo
-custa pouco, e a melhora tem que vir de outros ingredientes.
+custa pouco, e a melhora tem que vir de outros ingredientes. *(Em 16/12, com o relógio do tempo medido
+corrigido, o 42,7 virou 41,9. Ver o item 8.)*
 
 ### Neve
 - **Pista:** o mesmo sol rende 0,52 em setembro e 0,12 em dezembro (produção ÷ sol previsto x potência).
@@ -437,6 +438,56 @@ Testes: `scripts/investigacoes/grupos_no_consumo.py`, `scripts/investigacoes/ond
 - **Decisão:** fica fora do modelo e vira limite declarado. Os € 8,4 mi e € 4,1 mi são o valor da energia prevista errado, não
   o custo nem a economia.
 
+## 16/12/2026 · Leitura das duas bases que faltavam
+
+Clientes e tempo medido já eram usados, mas não tinham leitura própria aqui. Cada palpite agora diz o que o derrubaria.
+
+### 7. Clientes
+- **O que tem:** 41.919 linhas, uma por dia e grupo: pontos de consumo e potência instalada. Nenhum valor vazio.
+- **Crescimento:** de 3.159 para 7.457 pontos e de 71 para 148 MW. Por isso o modelo prevê por kW, e não o total.
+- **Estranho 1:** em 22 vezes um grupo some e volta. O menor grupo tem sempre 5 pontos. Parece regra de privacidade, mas a
+  base não diz isso.
+- **Estranho 2:** em 80 horas a produção passa da potência instalada, o que não pode acontecer. São 5 grupos.
+- **Palpite:** o cadastro que o modelo vê é o de 2 dias antes, então ele erra mais quando entram clientes novos.
+- **Estaria errado se:** nos dias 1 e 2 do mês, quando mais cadastros mudam, os grupos que não mudaram piorassem igual.
+- **Teste:** `scripts/investigacoes/clientes.py`, no ano de teste. Erro em % da energia:
+
+| | Dias 1 e 2 | Dias 3 a 9 |
+|---|---|---|
+| Consumo, grupo que mudou mais de 5% | 16,8 | 12,7 |
+| Consumo, grupo que não mudou | 12,0 | 10,8 |
+| Produção, grupo que mudou mais de 5% | 26,9 | 27,1 |
+| Produção, grupo que não mudou | 29,2 | 30,1 |
+
+- **Resultado:** vale para o consumo, não para a produção. E pesa pouco: 96% do erro está em dias em que a potência mudou até 5%.
+- **A exceção:** de 16 a 19/05/2023, as empresas do condado 13 no contrato 3 foram de 1,5 para 9,6 MW. Esse grupo sozinho fez 26%
+  do erro da produção de 17 a 29/05, e 2,5% do ano. O modelo seguiu errando depois de ver o cadastro novo: os clientes que
+  entraram mandam mais para a rede (7,5 kWh por kW ao dia, contra 4,0 antes), e a memória de 14 dias ainda era dos antigos.
+  Não foi o sol: nas outras empresas do mesmo contrato, o valor mal mudou (3,3 antes e 3,5 depois).
+- **Decisão:** manter. Mudar o modelo por um caso só, e do ano de teste, seria ajustar à resposta. Fica como hipótese.
+- **Limite:** sem cadastro não há previsão. No ano de teste foram 1.632 linhas, 0,01% da energia.
+
+### 8. Tempo medido
+- **O que tem:** 112 pontos, hora a hora, sem vazio nem hora faltando. Duas linhas repetidas.
+- **Onde entra:** só na neve das últimas 96 horas, no modelo da produção, e nos testes de causa. O tempo do dia previsto nunca entra.
+- **Estranho 1:** sol forte de madrugada, no inverno.
+  - **Palpite:** alguns pontos têm o tempo de outro lugar.
+  - **Estaria errado se:** o sol de madrugada aparecesse espalhado por todos os pontos.
+  - **Resultado:** são só 2 dos 112, os mesmos das linhas repetidas. Nenhum tem condado, então já estavam fora (item 4).
+- **Estranho 2:** no inverno, o sol medido chega 1 hora depois da produção.
+  - **Palpite:** o relógio desta base não segue o horário de verão.
+  - **Estaria errado se:** o melhor encaixe fosse o mesmo no verão e no inverno, ou se a previsão do tempo tivesse o mesmo desvio.
+  - **Resultado:** nos 10 meses de novembro a março, o encaixe pede 1 hora a menos. Nos outros 11, zero. Na previsão do
+    tempo, zero nos 21.
+- **O que muda corrigindo:**
+  - A neve em 96 horas muda 0,06 cm, numa média de 3,67.
+  - A queda da produção com neve vai de 37% para 38% nas empresas e de 31% para 32% nas residências.
+  - Com o sol exato de amanhã, o erro da regressão seria 41,9, e não 42,7. A previsão do tempo custa 1,3 ponto, e não 0,5:
+    mais do que tínhamos escrito, ainda pouco.
+  - O modelo da produção, treinado de novo mês a mês, fica igual: erro de 30,44 como está e 30,45 corrigido.
+- **Decisão:** não mexer no modelo. O desvio fica registrado, e quem for usar o tempo medido hora a hora precisa corrigir antes.
+- **Teste:** `scripts/investigacoes/relogio_do_tempo_medido.py`, com `--neve` e `--modelo` (23 minutos) para os dois últimos.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -445,6 +496,7 @@ Testes: `scripts/investigacoes/grupos_no_consumo.py`, `scripts/investigacoes/ond
 | Zerar a radiação negativa melhora a previsão | Versão 1 × versão 2 |
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
+| Quando a potência do grupo salta, esquecer a memória antiga melhora a produção | Memória de 14 dias × só os dias depois do salto, no período de escolha |
 | Na véspera de feriado, as empresas consomem menos | Com e sem uma coluna de véspera, no período de escolha |
 | Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
 

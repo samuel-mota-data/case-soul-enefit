@@ -71,3 +71,5 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Assunto | A IA propôs | O que eu fiz | Resultado |
 |---|---|---|---|
 | Desbalanço | Citou o pagamento pelo desbalanço sem dizer se ele estava na base | Perguntei se está no preço da energia e se muda a previsão | Não está e não muda; ficou registrado como limite |
+| Tempo medido | Desconfiou do relógio e quis provar antes de corrigir | Pedi para seguir para as bases que ainda não tinham leitura própria | 1 hora de atraso só no inverno. Corrigido, o erro do modelo fica igual (30,44 e 30,45) |
+| Clientes | Palpitou que o cadastro atrasado custava caro | Pedi para seguir para as bases que ainda não tinham leitura própria | Palpite da IA caiu em parte: só afeta o consumo, e 96% do erro vem de dias quase sem mudança |
