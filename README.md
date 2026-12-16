@@ -3,7 +3,19 @@
 Case técnico da Soul Technology, sobre a competição
 [Enefit – Predict Energy Behavior of Prosumers](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers).
 
-**Pergunta:** quanto os clientes com painel solar vão consumir e produzir amanhã, hora a hora?
+## O problema
+
+Todo dia, às 11h, a distribuidora precisa decidir quanta energia comprar ou vender para cada hora de amanhã. Para os
+clientes com painel solar isso é difícil: numa hora eles puxam da rede, em outra devolvem. Quando a previsão erra, ela
+acerta a diferença depois, e paga pelo desbalanço.
+
+**O que o projeto prevê:** quanto esses clientes vão consumir e produzir, hora a hora. A diferença entre os dois diz se vai
+faltar ou sobrar energia.
+
+| Sobre dinheiro | Está na base? | Para que serve aqui |
+|---|---|---|
+| Preço da bolsa, na véspera | Sim (`electricity_prices.csv`) | Dar valor em euros à energia prevista errado. Testado na previsão do consumo, quase não ajudou |
+| Preço do desbalanço | Não | Seria preciso para calcular o custo real do erro. Não entra na previsão |
 
 **Regra que guia tudo:** a previsão é feita às 11h de hoje, para o dia de amanhã.
 Só entra no modelo o que já existia nessa hora.

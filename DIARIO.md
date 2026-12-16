@@ -425,6 +425,18 @@ Pergunta: o consumo das empresas é 54% do erro que sobrou. Separar os clientes 
 Testes: `scripts/investigacoes/grupos_no_consumo.py`, `scripts/investigacoes/onde_esta_o_erro.py` e
 `scripts/investigacoes/grupo_sozinho.py`.
 
+## 16/12/2026 · O preço do desbalanço entra na previsão?
+
+- **Pergunta:** o enunciado diz que a distribuidora paga pelo desbalanço. Isso está no preço da energia? Muda alguma coisa?
+- **Está na base?** Não. `electricity_prices.csv` traz o preço da bolsa, definido na véspera. O do desbalanço é outro, calculado
+  depois, e a operadora da rede da Estônia (Elering) o publica em um portal próprio.
+- **Entra na previsão?** Não. O modelo prevê energia, em kWh, e esse preço não muda o sol nem o consumo. O da hora prevista também
+  ainda não existe às 11h da véspera: usar seria vazamento.
+- **Onde faz diferença:** em dizer quanto o erro custa. E, se faltar energia custar mais caro que sobrar, valeria errar um
+  pouco para o lado mais barato. Hoje o modelo trata os dois erros como iguais.
+- **Decisão:** fica fora do modelo e vira limite declarado. Os € 8,4 mi e € 4,1 mi são o valor da energia prevista errado, não
+  o custo nem a economia.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -442,4 +454,5 @@ Testes: `scripts/investigacoes/grupos_no_consumo.py`, `scripts/investigacoes/ond
 - [ERR News: média do dia e horário do pico](https://news.err.ee/1608749038/regulator-no-wrongdoing-in-august-s-4-000-per-mwh-electricity-price)
 - [Natural Earth: contorno dos países](https://www.naturalearthdata.com/)
 - Feriados: [ERR News (2022)](https://news.err.ee/1608404147/over-half-of-estonia-s-national-holidays-fall-on-weekends-in-2022) e [Office Holidays (2023)](https://www.officeholidays.com/countries/estonia/2023)
+- Elering, página "Balance responsibility" (elering.ee/en/balance-responsibility): lida pelo resumo da busca em 16/12; a página não abriu nesse dia.
 - [Solução do 39º lugar](https://github.com/JiangJiaWei1103/Enefit-39th-Place-Solution) e [placar final da competição](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/leaderboard)

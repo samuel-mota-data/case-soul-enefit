@@ -65,3 +65,9 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Uso ao vivo | Só media o erro no ano de teste | Pedi que funcione com dados novos, meça o erro e dê o grau de confiança | Lista fixa de feriados corrigida; faixa de confiança; simulação dia a dia |
 | Grupos no consumo | Só tinha testado os grupos na produção solar | Pedi para testar no consumo das empresas | Ganho de só 1%; o teste mostrou um grupo com 20% do erro das empresas |
 | Referência externa | Comparar só com a linha de base | Pedi para comparar com as soluções do Kaggle | Nos mesmos meses, 12% a mais de erro que o 39º lugar |
+
+## 16/12/2026 · Estrutura do case
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Desbalanço | Citou o pagamento pelo desbalanço sem dizer se ele estava na base | Perguntei se está no preço da energia e se muda a previsão | Não está e não muda; ficou registrado como limite |
