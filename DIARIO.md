@@ -674,6 +674,46 @@ mesmo mês, de abril a setembro.
 
 Teste: `scripts/investigacoes/casa_e_empresa.py`.
 
+## 17/12/2026 · Do zero: por que o consumo muda no ano?
+
+A unidade 0 foi de 105 para 1.011 kWh por hora entre setembro de 2021 e dezembro de 2022. Três explicações possíveis: cresceu, é o frio
+ou é a falta de sol. Como as três andam juntas, cada uma foi isolada.
+
+### Ela cresceu?
+- **Na unidade 0:** 9,6 vezes mais consumo é 3,8 vezes mais clientes e 2,5 vezes mais consumo por cliente.
+- **Nas 69:** 59 terminaram com mais clientes. Por isso a análise do ano usa o consumo por cliente.
+- **Por cliente, de junho para dezembro:** a casa típica puxa 4,5 vezes mais, e a empresa, 2 vezes.
+
+### É o frio?
+- **Como isolar:** só a madrugada, da 0h às 4h, quando o sol é zero o ano todo. Noites frias contra amenas, na mesma unidade e mês.
+- **Estaria errado se:** a noite fria e a amena tivessem o mesmo consumo.
+- **Resultado:** de outubro a março, a noite fria puxa 131% da amena nas casas (subiu nas 31) e 110% nas empresas (em 35 de 38).
+
+### É a falta de sol?
+- **Como isolar:** dias úteis, das 10h às 15h, divididos em frio ou ameno e em nublado ou de sol. 100 é o normal da unidade no mês.
+
+| | Casas, nublado | Casas, de sol | Empresas, nublado | Empresas, de sol |
+|---|---|---|---|---|
+| Dia ameno | 99 | 66 | 104 | 85 |
+| Dia frio | 135 | 94 | 116 | 94 |
+
+- **Conferido:** dentro de cada linha a temperatura é parecida (diferença de até 0,3 °C). Então a queda é do sol.
+- **Resultado:** frio e sol agem cada um por si. Nas casas isso vale nas 31; nas empresas, em 36 a 38 das 38, conforme a comparação.
+
+### Quanto pesa cada um?
+
+| Inverno dividido pelo verão, por cliente | Casas | Empresas |
+|---|---|---|
+| Madrugada, sem sol | 2,8 | 1,5 |
+| 10h às 15h, com sol | 9,5 | 2,2 |
+
+- **Limite:** na madrugada o número é do frio e do que vem com ele no inverno, não só da temperatura.
+- **Cuidado achado no caminho:** juntar o tempo com os condados sem arredondar a latitude perde 73% das linhas, sem dar erro (58,5 numa
+  tabela e 58,49999999999999 na outra). O código do projeto já arredondava.
+- **Relógio do tempo medido:** corrigir a 1 hora do inverno não muda nenhum destes resultados.
+
+Teste: `scripts/investigacoes/frio_ou_falta_de_sol.py`, com `--relogio` para a última conferência.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
