@@ -1,0 +1,3 @@
+# Só para os estudos da rede neural. O modelo em uso não precisa dela.
+-r requirements.txt
+torch==2.15.0
