@@ -918,6 +918,29 @@ a 38,9. Com a rede, a 38,1.
 
 Testes: `scripts/investigacoes/ideias_do_primeiro_lugar.py` e `src/enefit/passado.py`. O teste contra vazamento também cobre as colunas novas.
 
+## 17/12/2026 · De qual período é cada número?
+
+Ao revisar o diário, achei uma contradição. A regra dizia "toda escolha sai das seis provas, o ano só confere". Mas três decisões apareciam com o
+erro do ano de teste. As escolhas estavam certas. O número mostrado é que era o errado.
+
+| Decisão | Opção | Seis provas (escolher) | Ano de teste (conferir) |
+|---|---|---|---|
+| Que linha de base usar | Copiar 2 dias antes | 77,1 | 88,8 |
+| | Copiar 7 dias antes | 56,8 | 69,1 |
+| | Último dia do mesmo tipo | 54,4 | 62,7 |
+| | **Por perfil** | **47,4** | **56,1** |
+| O que prever na produção | Linha de base | 33,0 | 49,2 |
+| | Produção total | 32,4 | 55,3 |
+| | **Produção por kW** | **23,6** | **34,3** |
+| Preço no consumo | **Sem preço** | **54,1** | **53,2** |
+| | + preço da luz da véspera | 54,3 | 53,4 |
+| | + preço do gás | 55,7 | 56,8 |
+
+- **Resultado:** a ordem é a mesma nos dois períodos, com uma exceção. Prever a produção total quase empata com a linha de base nas provas, e perde dela no ano.
+- **Regra daqui para a frente:** decisão se mostra com as seis provas. O ano de teste aparece só no resultado, ou com o nome dele do lado.
+
+Testes: `scripts/medir_linha_de_base.py`, `scripts/investigacoes/dados_crus_ou_ingredientes.py`, `lightgbm_consumo.py` e `gas.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

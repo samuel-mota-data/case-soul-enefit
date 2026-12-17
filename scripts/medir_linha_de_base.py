@@ -9,6 +9,7 @@ from enefit.ler import ler  # noqa: E402
 from enefit.linha_de_base import INICIO_DO_TESTE, copiar, regua, ultimo_do_mesmo_tipo  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
 
+INICIO_DAS_PROVAS = pd.Timestamp("2021-12-01")
 PREVISOES = {"2_dias": lambda d: copiar(d, 2), "7_dias": lambda d: copiar(d, 7), "mesmo_tipo": ultimo_do_mesmo_tipo, "regua": regua}
 
 
@@ -21,6 +22,9 @@ def erros(d):
 def main():
     d = tirar_horas_vazias(ler("consumo"))
     d = d.assign(**{nome: prever(d) for nome, prever in PREVISOES.items()})
+    # A linha de base foi escolhida neste período. O ano de teste, logo abaixo, só confere.
+    provas = d[(d.datetime >= INICIO_DAS_PROVAS) & (d.datetime < INICIO_DO_TESTE)].dropna(subset=list(PREVISOES))
+    print("NAS SEIS PROVAS, dez/2021 a mai/2022\n", erros(provas)[list(PREVISOES)].round(1).to_string(), "\n")
     d = d[d.datetime >= INICIO_DO_TESTE]
     total = len(d)
     d = d.dropna(subset=list(PREVISOES))
