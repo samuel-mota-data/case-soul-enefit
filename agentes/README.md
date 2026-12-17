@@ -83,6 +83,13 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Um dia de exemplo | Mostrou o dia de uma unidade só, sem avisar, e concluiu a partir dele | Percebi e perguntei se era média, mediana ou uma unidade escolhida | O exemplo passou a ter aviso, e a conclusão foi testada nas 69 unidades |
 | Casa e empresa | Ia olhar a semana e o ano de todas juntas | Pedi para separar antes, já supondo que agem diferente no descanso | Confirmado nas 69: casa sobe, empresa cai |
 
+## 17/12/2026 · Rede neural e o 1º lugar
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Rede neural | Parar nas árvores | Senti falta de um modelo com backpropagation para baixar mais o erro | Rede GRU junto com as árvores: de 42,0 para 40,1 no ano de teste |
+| 1º lugar do Kaggle | Não tinha estudado, porque em 15/12 eu tinha pedido para testar antes as minhas ideias | Com o caminho próprio fechado, pedi para entender a técnica e os parâmetros do vencedor, sem trocar o que já estava feito | Cada ideia testada uma por vez nos nossos dados, com a fonte citada |
+
 **Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
 reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.
 

@@ -28,6 +28,8 @@ o das empresas, os 3 do mesmo tipo (útil ou descanso); a produção das casas, 
 Ela erra 56,1 em média no ano de teste.
 São dois modelos (LightGBM). Juntos erram 42,0 contra 56,1 da linha de base: 30,9 contra 49,2 na produção e 53,2 contra 63,0 no
 consumo. Ganham da linha de base nos doze meses do ano de teste.
+O próximo passo já está medido: com as ideias do 1º lugar do Kaggle (muitas colunas de passado, dois alvos e uma rede neural
+junto), o erro cai para 38,1. Ele ainda não entra no que roda, que continua simples e fácil de explicar.
 Ainda não há painel.
 
 ## Como rodar do zero
@@ -47,6 +49,14 @@ python scripts/simular_ao_vivo.py  # previsão, faixa de confiança e erro, dia 
 ```
 
 O zip vem do Kaggle (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).
+
+Só para repetir os estudos da rede neural, que são opcionais e demoram de 1 a 2 horas:
+
+```
+pip install -r requirements-rede.txt
+python scripts/investigacoes/rede_neural.py
+python scripts/investigacoes/ideias_do_primeiro_lugar.py
+```
 
 ## Onde está cada coisa
 

@@ -821,6 +821,103 @@ Nem o preço verdadeiro ajuda. As casas com contrato Spot reagem ao preço, mas 
 
 Testes: `scripts/investigacoes/tamanho_e_importancia.py` e `lightgbm_consumo.py amanhã`.
 
+## 17/12/2026 · Uma rede neural erra menos que as árvores?
+
+**Pergunta:** o modelo em uso é de árvores. Uma rede treinada com backpropagation, com os mesmos ingredientes, erra menos?
+
+Duas redes foram testadas, com as mesmas colunas, o mesmo alvo e o mesmo peso das árvores:
+- **Rede simples:** olha uma hora por vez.
+- **Rede GRU:** lê as 24 horas do dia em sequência, nos dois sentidos, e responde todas juntas. O formato veio da solução do 1º lugar.
+
+Erro médio por hora, em kWh, nos seis meses de escolha:
+
+| Modelo | Produção | Consumo |
+|---|---|---|
+| Árvores | 21,6 | 54,2 |
+| Rede simples | 19,8 | 54,2 |
+| Rede GRU | 20,2 | 52,9 |
+| **Média: árvores e GRU** | **19,9** | **52,0** |
+
+**Decisão, antes de olhar o ano de teste:** a média das árvores com a GRU. Uma rede só para os dois lados, e a melhor no consumo, que é onde está a maior parte do erro.
+
+| Ano de teste | Produção | Consumo | Juntos |
+|---|---|---|---|
+| Linha de base | 49,2 | 63,0 | 56,1 |
+| Árvores | 30,9 | 53,2 | 42,0 |
+| GRU (média de três) | 29,2 | 50,8 | 40,0 |
+| **Árvores e GRU** | **29,0** | **51,2** | **40,1** |
+
+- **Ganho:** 4,6% menos erro que as árvores, nos doze meses, nos dois lados.
+- **A média empatou com a rede sozinha** no ano de teste. A escolha não mudou depois de ver isso.
+- **Sorte do sorteio:** três redes com pesos iniciais diferentes deram quase o mesmo erro (29,6, 29,4 e 29,4 na produção).
+- **Por que juntar ajuda:** em 19% das horas da produção e 12% das do consumo, um erra para cima e o outro para baixo.
+- **Custo:** uns 25 minutos de treino para as seis redes, contra menos de 1 das árvores. E uma rede não dá para abrir e mostrar.
+
+**Como fica:** as árvores continuam sendo o modelo em uso. A rede fica medida, como próximo passo.
+
+Teste: `scripts/investigacoes/rede_neural.py`, com `requirements-rede.txt`. Código em `src/enefit/rede.py`.
+
+## 17/12/2026 · A técnica certa, ou os ingredientes certos?
+
+**Pergunta:** o ganho sobre a linha de base vem do LightGBM, ou do que foi contado a ele? Uma regressão linear recebeu os mesmos ingredientes, com uma
+coluna de 0 e 1 para cada hora e cada unidade, e uma regressão para casas e outra para empresas.
+
+| Erro em kWh por hora | Produção, escolha | Consumo, escolha | Produção, ano de teste | Consumo, ano de teste |
+|---|---|---|---|---|
+| Linha de base | 33,0 | 61,8 | 49,2 | 63,0 |
+| Regressão linear | 28,7 | **54,0** | 41,2 | 54,1 |
+| LightGBM | **21,6** | 54,2 | **30,9** | **53,2** |
+
+- **Na produção, a técnica importa:** o LightGBM erra 25% menos que a regressão.
+- **No consumo, é empate.** Quem baixou o erro foram os ingredientes: o ritmo dos últimos dias e o que muda amanhã.
+- **Decisão:** LightGBM nos dois lados, para manter uma técnica só. No consumo, a regressão seria uma escolha tão boa quanto.
+- **Por que 54,2 aqui e 54,1 antes:** é o mesmo modelo. Aqui entram só as horas em que a linha de base também responde.
+
+Teste: `scripts/investigacoes/comparar_tecnicas.py`.
+
+## 17/12/2026 · O que o 1º lugar fez, e quanto vale nos nossos dados
+
+O nosso caminho já estava fechado. Só então a solução do 1º lugar (usuário hyd) foi lida, no texto e na palestra dele.
+
+**O que ele fez de diferente:**
+- Criou umas 5.000 colunas, quase todas de passado, e ficou com 600. Nós usamos 13 e 9.
+- Previu dois alvos: o valor por kW, e a mudança em relação a 2 dias antes. Nós, um.
+- Tirou a média de 4 XGBoost e 2 redes GRU. Nós usamos 2 LightGBM.
+- Não publicou os parâmetros: disse que quase não mexeu neles. Deixou o gás de fora, como nós.
+
+Cada ideia foi acrescentada à anterior. Erro em kWh por hora:
+
+| Passo | Produção, escolha | Consumo, escolha | Juntos, escolha | Juntos, ano de teste |
+|---|---|---|---|---|
+| Linha de base | 33,0 | 61,8 | 47,4 | 56,1 |
+| As nossas árvores | 21,6 | 54,2 | 37,9 | 42,0 |
+| + umas 90 colunas | 19,5 | 54,8 | 37,1 | 40,9 |
+| + árvores maiores (600 de 63 folhas) | 19,0 | 54,3 | 36,6 | 40,0 |
+| + segundo alvo, e a média dos dois | 18,8 | 51,4 | 35,1 | 38,9 |
+| **+ a rede GRU na média** | **18,6** | **49,5** | **34,0** | **38,1** |
+
+- **O que mais ajudou:** a média dos dois alvos. O segundo alvo sozinho não ganha do primeiro (37,1 contra 36,6 na escolha), mas os dois erram diferente.
+- **Mais coluna nem sempre ajuda:** no consumo, só as colunas novas pioraram um pouco o erro na escolha.
+- **No ano de teste,** tudo junto erra 9% menos que as nossas árvores, e 32% menos que a linha de base.
+
+**A mesma prova do vencedor:** a nota do placar é de outros meses, então não dá para comparar. Ele contou que testava treinando nos primeiros 500 dias e
+prevendo o resto. Essa prova nós conseguimos repetir, com todas as linhas:
+
+| Quem | Erro | Acima do 1º lugar |
+|---|---|---|
+| Linha de base | 66,0 | 62% |
+| As nossas árvores | 48,5 | 19% |
+| **Com as ideias dele** | **42,6** | **5%** |
+| XGBoost dele, sozinho | 41,6 | 2% |
+| 1º lugar: XGBoost e GRU | 40,7 | |
+
+- **O que ainda falta:** provavelmente as colunas. Ele testou milhares, e nós 66 de passado. Isso é palpite, não foi testado.
+
+**Decisão:** o que roda continua simples, com dois LightGBM. O próximo passo já está medido: com dois alvos e mais colunas, só com árvores, o erro vai
+a 38,9. Com a rede, a 38,1.
+
+Testes: `scripts/investigacoes/ideias_do_primeiro_lugar.py` e `src/enefit/passado.py`. O teste contra vazamento também cobre as colunas novas.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -833,7 +930,7 @@ Testes: `scripts/investigacoes/tamanho_e_importancia.py` e `lightgbm_consumo.py 
 | O preço de hoje ajuda a prever amanhã nas casas com contrato Spot | Com e sem o preço de hoje na mesma hora, medindo só esses grupos, no período de escolha |
 | A neve só atrapalha a produção abaixo de zero | Coluna de neve × coluna de neve só com temperatura prevista abaixo de 0 °C, no período de escolha |
 | Na véspera de feriado, as empresas consomem menos | Com e sem uma coluna de véspera, no período de escolha |
-| Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
+| Com milhares de colunas de passado, a diferença para o 1º lugar some | 66 colunas × centenas, escolhidas pela importância, no período de escolha |
 
 ## Fontes externas
 
@@ -842,4 +939,5 @@ Testes: `scripts/investigacoes/tamanho_e_importancia.py` e `lightgbm_consumo.py 
 - [Natural Earth: contorno dos países](https://www.naturalearthdata.com/)
 - Feriados: [ERR News (2022)](https://news.err.ee/1608404147/over-half-of-estonia-s-national-holidays-fall-on-weekends-in-2022) e [Office Holidays (2023)](https://www.officeholidays.com/countries/estonia/2023)
 - Elering, página "Balance responsibility" (elering.ee/en/balance-responsibility): lida pelo resumo da busca em 16/12; a página não abriu nesse dia.
+- 1º lugar (hyd): [texto da solução](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/writeups/hyd-1st-place-solution) e [palestra](https://www.youtube.com/watch?v=_2J7i9erJ7g)
 - [Solução do 39º lugar](https://github.com/JiangJiaWei1103/Enefit-39th-Place-Solution) e [placar final da competição](https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/leaderboard)
