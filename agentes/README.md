@@ -80,6 +80,8 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Que dia copiar | Usava o último dia do mesmo tipo para todos | Propus que cada jeito de consumir, e o Sol, copiem dias diferentes | Confirmado nas casas e no Sol; fraco nas empresas que não param. No total, 1,2%, ainda sem certeza |
 | Linha de base oficial | Mostrou que a linha de base antiga era fraca e deixou a troca em aberto | Decidi: por perfil | Linha de base de 62,7 para 56,1. O ganho do modelo cai de 33% para 25%, numa comparação mais justa |
 | Produção à meia-noite | Anotou como dúvida | Propus que fosse a luz fraca da noite | Testado: de junho para dezembro cai pouco, então a luz não explica sozinha. Quatro unidades de empresas fazem 70% |
+| Um dia de exemplo | Mostrou o dia de uma unidade só, sem avisar, e concluiu a partir dele | Percebi e perguntei se era média, mediana ou uma unidade escolhida | O exemplo passou a ter aviso, e a conclusão foi testada nas 69 unidades |
+| Casa e empresa | Ia olhar a semana e o ano de todas juntas | Pedi para separar antes, já supondo que agem diferente no descanso | Confirmado nas 69: casa sobe, empresa cai |
 
 **Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
 reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.

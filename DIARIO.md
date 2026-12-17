@@ -635,6 +635,45 @@ Testes: `scripts/medir_tudo.py`, `scripts/investigacoes/comprar_ou_vender.py`, `
 
 Teste: `scripts/investigacoes/producao_a_noite.py`.
 
+## 17/12/2026 · Do zero: casa e empresa são iguais?
+
+- **Decisão:** partir da ideia de que casa e empresa agem diferente, separar as duas e só depois resumir.
+- **Estaria errada se:** no dia de descanso, as duas mudassem para o mesmo lado.
+
+### Média ou mediana?
+Consumo ao meio-dia de 01/09/2021, em kWh. Existiam 61 unidades naquela hora.
+
+| Quem | Média | Mediana |
+|---|---|---|
+| Todas | 308 | 25 |
+| Casas (30) | 13 | 7 |
+| Empresas (31) | 593 | 278 |
+
+- **Média:** 47 das 61 unidades ficam abaixo dela, porque duas gigantes fazem quase metade da soma.
+- **Mediana de todas:** não é número de casa nem de empresa. Por isso separar vem antes de resumir.
+- **Tamanhos diferentes:** cada unidade é comparada com a média dela no mesmo mês (índice, 100 = normal).
+
+### O consumo já vem descontado do painel?
+Isso estava escrito na seção de 15/12, sem teste. O teste compara dias úteis de muita e de pouca produção, na mesma unidade e no
+mesmo mês, de abril a setembro.
+
+| Consumo no dia de muito sol, em % do dia de pouco | Casas | Empresas |
+|---|---|---|
+| Meio-dia | 37 | 55 |
+| 2h da manhã (controle, sem sol) | 101 | 99 |
+
+- **Resultado:** sim. O consumo do meio-dia cai nas 69 unidades, e o da madrugada não muda.
+- **Limite:** a base mostra o que foi puxado da rede, não quanto a casa gastou por dentro.
+
+### O que muda no descanso?
+- **Casas:** as 31 unidades puxam mais, de 101% a 118% do dia útil.
+- **Empresas:** as 38 puxam menos, de 44% a 99%. Às 8h, o índice vai de 146 para 71.
+- **Repete?** Até maio de 2022, 67 de 68 ficam do lado esperado. Depois, 69 de 69.
+- **Empresa que não para:** não há um corte claro entre elas. Só as unidades 63 e 65 passam de 90% nos dois períodos. Melhor guardar
+  a nota de cada uma do que criar um terceiro grupo.
+
+Teste: `scripts/investigacoes/casa_e_empresa.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
