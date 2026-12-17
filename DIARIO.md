@@ -782,6 +782,45 @@ dois dias antes. Os números bateram com os de 16/12. O que ficou mais claro:
 
 Teste: `scripts/investigacoes/que_dia_copiar.py`, itens 1, 5 e 7.
 
+## 17/12/2026 · Do zero: os modelos, o preço e a conta final
+
+O caminho foi refeito até o fim, agora contra a linha de base nova. Produção (30,9), consumo (53,2) e os dois juntos (42,0) deram o mesmo de antes. Aqui só
+entra o que é novo.
+
+### O tamanho do modelo foi escolhido ou só aceito?
+As 200 árvores de 31 folhas tinham ficado para testar depois. Erro da produção, em kWh por hora:
+
+| Folhas em cada árvore | 4 | 8 | 15 | **31** | 63 | 255 | 1.023 |
+|---|---|---|---|---|---|---|---|
+| Nos dados que ele já viu | 25,7 | 19,9 | 17,4 | **15,7** | 14,5 | 11,7 | 9,0 |
+| Nos seis meses de escolha | 33,1 | 26,6 | 23,6 | **21,6** | 20,9 | 21,0 | 20,9 |
+
+- **Decorar:** com 1.023 folhas, o erro no que ele já viu cai quase pela metade, e nos meses novos quase não muda. O erro do treino engana.
+- **Número de árvores:** 50 erram 25,7; 100, 21,9; 200, 21,6; 800, 20,9.
+- **Decisão:** ficar com 200 e 31. Aumentar daria uns 3% a menos de erro na escolha. É pouco, e deixa o modelo mais pesado e mais difícil de explicar.
+
+### De que coluna ele depende?
+Embaralhando uma coluna por vez em abril e maio de 2022, o erro da produção sobe:
+
+| Sol previsto | Qual unidade | Memória de 14 dias | Descanso | Hora | Neve, temperatura, nuvens |
+|---|---|---|---|---|---|
+| 137 | 12 | 3 | 2 | 1 | perto de 0 |
+
+Isso mostra do que o modelo depende, não o que causa a produção. E vale para abril e maio: para julgar a neve, teria que ser no inverno.
+
+### E se o modelo soubesse o preço de amanhã?
+O preço de amanhã não existe às 11h, então usar é vazamento. Foi testado só para achar o limite:
+
+| Erro do consumo | Escolha | Ano de teste |
+|---|---|---|
+| Sem preço | 54,1 | 53,2 |
+| Com o preço de hoje, na mesma hora | 54,3 | 53,4 |
+| Com o preço verdadeiro de amanhã | 54,2 | 53,4 |
+
+Nem o preço verdadeiro ajuda. As casas com contrato Spot reagem ao preço, mas isso explica poucas horas e não melhora a previsão do conjunto.
+
+Testes: `scripts/investigacoes/tamanho_e_importancia.py` e `lightgbm_consumo.py amanhã`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

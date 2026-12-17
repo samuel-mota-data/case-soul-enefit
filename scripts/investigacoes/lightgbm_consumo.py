@@ -40,6 +40,8 @@ def tabela():
     # O preço de D não saiu às 11h: usamos o de D-1, na mesma hora.
     preco = precos_no_horario_da_estonia(ler("precos_luz"))[["forecast_date", "euros_per_mwh"]]
     d = d.merge(preco.assign(datetime=preco.forecast_date + pd.Timedelta(days=1)).drop(columns="forecast_date"), on="datetime", how="left", validate="many_to_one")
+    # O preço do próprio dia é vazamento. Está aqui só para medir o limite: se nem ele ajuda, o preço não faz falta.
+    d = d.merge(preco.rename(columns={"forecast_date": "datetime", "euros_per_mwh": "preco_do_dia"}), on="datetime", how="left", validate="many_to_one")
     return d[(d[[c for c in d if c.startswith("nivel_")]] > 0).all(axis=1) & d.mesma_hora.notna()].reset_index(drop=True)
 
 
@@ -73,6 +75,8 @@ def main():
         "+ qual é o produtor (14 d)": um_modelo(COM_PRODUTOR, "nivel_14d"),
         "+ preço da véspera (14 d)": um_modelo([*COM_PRODUTOR, "euros_per_mwh"], "nivel_14d"),
         "ritmo + o que muda amanhã (7 d)": um_modelo([*COM_MEMORIA, *MUDANCA], "nivel_7d"),
+        "amanhã + preço da véspera (7 d)": um_modelo([*COM_MEMORIA, *MUDANCA, "euros_per_mwh"], "nivel_7d"),
+        "amanhã + preço do dia, vazamento": um_modelo([*COM_MEMORIA, *MUDANCA, "preco_do_dia"], "nivel_7d"),
         "+ ritmo de 1 e de 7 dias (7 d)": um_modelo([*COM_MEMORIA, *MUDANCA, "ritmo_1", "ritmo_7"], "nivel_7d"),
         "+ qual é o produtor (7 d)": um_modelo([*COM_MEMORIA, *MUDANCA, "ritmo_1", "ritmo_7", "prediction_unit_id"], "nivel_7d"),
         "tudo isso, 63 folhas (7 d)": um_modelo([*COM_MEMORIA, *MUDANCA, "ritmo_1", "ritmo_7", "prediction_unit_id"], "nivel_7d", num_leaves=63),
