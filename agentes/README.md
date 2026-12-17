@@ -73,3 +73,8 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Desbalanço | Citou o pagamento pelo desbalanço sem dizer se ele estava na base | Perguntei se está no preço da energia e se muda a previsão | Não está e não muda; ficou registrado como limite |
 | Tempo medido | Desconfiou do relógio e quis provar antes de corrigir | Pedi para seguir para as bases que ainda não tinham leitura própria | 1 hora de atraso só no inverno. Corrigido, o erro do modelo fica igual (30,44 e 30,45) |
 | Clientes | Palpitou que o cadastro atrasado custava caro | Pedi para seguir para as bases que ainda não tinham leitura própria | Palpite da IA caiu em parte: só afeta o consumo, e 96% do erro vem de dias quase sem mudança |
+| Grupos | Tratava empresa e casa pelo rótulo na explicação | Lembrei que há empresa que não para na folga e casa que age como empresa | Empresa: confirmado em 2 de 38 grupos. Casa: não aparece em nenhum dos 31, porque o grupo soma muitas casas |
+| Outlier de preço | Mantinha o pico só por ser real | Perguntei por que não tirar um valor tão grande | Nas casas com contrato Spot o consumo caiu 44%; nas de Fixo, 11%. O preço mexe com elas |
+
+**Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
+reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.

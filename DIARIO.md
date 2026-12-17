@@ -258,6 +258,7 @@ Consumo aqui é o que o cliente puxa da rede, já descontado o que o painel dele
 - **Preço:** quase só aparência. A luz fica cara na hora em que todos consomem. Conferência: quem tem contrato Spot paga o
   preço da hora e quem tem Fixo não, mas nas empresas os dois reagem igual (+2,9% e +3,7% para cada 100 €/MWh a mais).
 - **Decisão:** começar com frio, sol e descanso, sem o preço.
+- **Corrigido em 16/12:** isso vale para as empresas. Nas casas com contrato Spot o preço mexe, sim. Ver "Quem sente o preço".
 
 ### Memória e modelo
 - **Quantos dias lembrar?** A média dos 3 últimos dias do mesmo tipo é a melhor (62,4 na escolha). Com 1 dia erra 66,7 e com
@@ -488,6 +489,61 @@ Clientes e tempo medido já eram usados, mas não tinham leitura própria aqui. 
 - **Decisão:** não mexer no modelo. O desvio fica registrado, e quem for usar o tempo medido hora a hora precisa corrigir antes.
 - **Teste:** `scripts/investigacoes/relogio_do_tempo_medido.py`, com `--neve` e `--modelo` (23 minutos) para os dois últimos.
 
+## 16/12/2026 · Por que 69 grupos, e quem sente o preço
+
+Perguntas que fiz ao rever a leitura das bases: por que são 69 grupos? Eles se comportam igual? Por que não tirar um preço tão
+fora do comum? E, antes disso, o preço é o que se quer prever?
+
+- **O que se prevê:** consumo e produção de cada grupo. Os preços da luz e do gás são pistas, não alvo.
+
+### 9. Os 69 grupos
+- **De onde vêm:** condado (16) x casa ou empresa x contrato (4) daria 128 misturas. Existem 69: 31 de casas e 38 de empresas.
+- **Para que serve cada separação:** o condado leva ao sol, casa ou empresa leva ao calendário, e o contrato leva ao preço.
+- **Tamanho:** 3 grupos, todos de empresas, fazem 46% do consumo.
+- **Meu palpite:** há empresa que consome como casa, sem cair na folga, e casa que consome como empresa.
+- **Teste:** consumo médio no descanso dividido pelo do dia útil, mês a mês; vale a mediana dos meses.
+
+| Quem | Grupos | No descanso | Grupos que quase não mudam (menos de 5%) |
+|---|---|---|---|
+| Casas | 31 | de +1% a +18% | 4 |
+| Empresas | 38 | de −56% a −1% | 2 (Ida-Virumaa e Valgamaa, contrato Fixo) |
+
+- **Empresa que não para:** confirmado, em 2 grupos. Pode ser fábrica, mas a base não diz. O k-médias de 15/12 tinha dado 3; com a
+  base inteira ele dá 0. O corte em tipos muda com o período, e a medida direta não.
+- **Casa com jeito de empresa:** não aparece. Nenhum dos 31 grupos gasta menos no descanso, e só 10% dos meses ficam abaixo. Isso
+  não prova que não exista: um grupo soma até 895 pontos de consumo, e uma casa diferente some na soma.
+- **Só no período de escolha:** mesma leitura (casas de −5% a +12%, com 1 grupo abaixo de zero; empresas de −55% a −1%).
+- **Decisão:** não confiar só no rótulo. O passado de cada grupo entra no modelo, como já estava.
+
+### 10. Quem sente o preço: o pico de 4.000 €/MWh
+- **Pergunta:** por que manter um valor 25 vezes maior que a média?
+- **Palpite:** se o preço mexe com alguém, é com quem tem contrato Spot, que paga o preço da hora.
+- **Estaria errado se:** no mesmo condado e na mesma hora, Spot e Fixo mudassem igual.
+- **Resultado, às 18h de 17/08/2022:** as casas com preço Fixo puxaram 11% menos que o normal daquela hora; as com Spot, 44% menos.
+  A razão entre as duas caiu 38%, a maior queda em 638 dias (a segunda foi 15%), e caiu nos 14 condados que têm os dois contratos.
+- **Não foi só aquele dia.** Sem ele, quando a luz fica 100 € acima do normal da hora, a razão Spot / Fixo muda:
+
+| | Escolha | Teste |
+|---|---|---|
+| Casas | −3,0% | −3,1% |
+| Casas, só à noite (sem sol) | **−4,6%** | **−4,4%** |
+| Empresas | −0,3% | −4,8% |
+| Empresas, só à noite | −1,0% | −0,3% |
+
+- **Leitura:** as casas com Spot reagem ao preço, nos dois períodos. Nas empresas o sinal não se repete.
+- **O que isso corrige:** em 15/12 o diário dizia que o preço era "quase só aparência". A conferência citada só olhava as empresas.
+  O próprio teste já mostrava as casas Spot em −1,9% e as de Fixo em +0,3%, e isso ficou de fora do texto.
+- **E se tirasse o dia?** Sumiria o 2º dia mais caro do modelo (€ 76 mil de energia prevista errado, contra € 11 mil num dia médio).
+  O erro pareceria menor, e o risco continuaria lá.
+- **Dá para usar na previsão?** O preço de amanhã, não: às 11h a base só traz o de hoje. Usar o da hora prevista seria vazamento.
+- **Já testado antes:** o preço de hoje, na mesma hora, para todos os clientes juntos (`lightgbm_consumo.py`). Mudou o erro em 0,2.
+  Falta medir só nas casas com Spot, onde o efeito está.
+- **Decisão:** o pico fica. O preço de hoje vira hipótese para as casas com Spot.
+- **Cuidado:** o pico está no ano de teste. A hipótese só pode ser aceita ou recusada pelo período de escolha, onde o efeito também
+  aparece.
+
+Testes: `scripts/investigacoes/quem_sao_os_grupos.py` e `scripts/investigacoes/pico_de_preco.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -497,6 +553,7 @@ Clientes e tempo medido já eram usados, mas não tinham leitura própria aqui. 
 | Pontos do mar próximos ajudam os condados do litoral | Com e sem esses pontos |
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
 | Quando a potência do grupo salta, esquecer a memória antiga melhora a produção | Memória de 14 dias × só os dias depois do salto, no período de escolha |
+| O preço de hoje ajuda a prever amanhã nas casas com contrato Spot | Com e sem o preço de hoje na mesma hora, medindo só esses grupos, no período de escolha |
 | Na véspera de feriado, as empresas consomem menos | Com e sem uma coluna de véspera, no período de escolha |
 | Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
 
