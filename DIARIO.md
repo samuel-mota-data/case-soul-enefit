@@ -544,6 +544,58 @@ fora do comum? E, antes disso, o preço é o que se quer prever?
 
 Testes: `scripts/investigacoes/quem_sao_os_grupos.py` e `scripts/investigacoes/pico_de_preco.py`.
 
+### 11. O dia do preço de 4.000 € fica ou sai?
+- **Minha pergunta:** por que não excluir, se não vai se repetir e, se repetir, seria um desastre natural?
+- **Onde está o estranho:** na coluna do preço, não no consumo. Em 17/08/2022 os clientes gastaram 685 MWh; um dia útil típico dos 60
+  em volta gasta 640. É o 33º de 45 dias úteis, ou seja, um dia comum.
+- **O que aconteceu:** não foi desastre nem apagão. Segundo a Autoridade de Concorrência, faltou oferta no leilão: usinas paradas,
+  pouco vento e limite de transmissão na mesma hora. Ela propôs mudanças para evitar outro caso, então a chance de repetir existe.
+- **E se esse dia não puder ser copiado?** O erro do ano de conferência vai de 67,11 para 67,07 copiando 1 dia, e fica em 62,96
+  copiando 3. Só muda a previsão de 1 a 3 dias.
+- **Decisão:** o dia fica, porque o consumo dele é normal. O preço daquela hora não guia a previsão.
+- **Regra para os próximos:** tirar só quando a medida está errada, ou quando o alvo daquele dia não representa o que se quer prever.
+  Se sair do treino, continua na conta do erro.
+
+## 16/12/2026 · Do zero: que dia copiar
+
+Refiz o raciocínio como se não existisse estudo nenhum, parte a parte. "Grupo" passa a ser o jeito de consumir;
+as 69 linhas da base são **unidades de previsão** (condado, casa ou empresa, e contrato).
+
+- **Pergunta:** o palpite mais simples é copiar um dia que já passou. Qual dia, e quantos?
+- **Minha ideia:** quem para na folga copia dias do mesmo tipo (segunda copia quinta e sexta). Quem não para copia os dias mais
+  perto. O Sol também copia os mais perto, porque não sabe que dia é.
+- **Cuidado:** a decisão é às 11h da véspera. Para a segunda, o domingo ainda não acabou. O mais perto que existe é sexta e sábado.
+- **Estaria errada se:** os dias mais perto não ganhassem nas casas, nas empresas que não param e no Sol.
+
+| Erro médio na escolha | Mais perto (melhor) | Mesmo tipo (melhor) |
+|---|---|---|
+| Consumo das casas | **18,4** (3 dias) | 19,7 (3 dias) |
+| Consumo das empresas | 140,4 (7 dias) | **91,8** (4 dias) |
+| Sol medido, por condado (W/m²) | **25,2** (7 dias) | 26,3 (4 dias) |
+| Produção das casas | **30,4** (10 dias) | 31,6 (4 dias) |
+| Produção das empresas | 29,31 (7 dias) | 29,34 (4 dias) |
+
+- **Segundas úteis, empresas:** quinta e sexta erram 14% do consumo; sexta e sábado, 21%. No ano seguinte, 13% e 21%.
+- **Unidade por unidade, com 3 dias:** o mais perto ganhou em 31 de 31 casas e em 4 de 37 empresas. No ano seguinte, repetiram 21 casas
+  e 2 empresas (21 e 41). A regra por unidade não é estável.
+- **Produção das empresas:** empate. O Sol não sabe que dia é, mas a empresa sabe: com o mesmo Sol, ela manda 49% mais energia para a
+  rede na folga (9 de 9 meses na escolha). A explicação provável é que usa menos lá dentro. Esse motivo desempatou para o mesmo tipo.
+
+| Linha de base, consumo e produção juntos | Escolha | Conferência |
+|---|---|---|
+| Último dia conhecido, para todos | 73,1 | 88,6 |
+| Último do mesmo tipo, para todos (linha de base atual) | 49,8 | 60,8 |
+| 3 do mesmo tipo, para todos | 44,4 | 56,7 |
+| Por perfil | 43,7 | 56,0 |
+
+- **O que se sustenta:** copiar 3 dias em vez de 1 melhora 6,6% (de 3,9% a 9,1% ao sortear as semanas).
+- **O que não se sustenta ainda:** separar os jeitos melhora 1,2%, mas a faixa vai de −0,5% a 2,9%. Pode ser sorte.
+- **Consequência:** a linha de base atual do projeto é mais fraca do que poderia ser. Uma linha de base mais forte deixa menor o ganho do modelo.
+  **Em aberto:** trocar a linha de base oficial. Os números daqui usam só as horas em que todas as regras conseguem prever, então não são
+  comparáveis um a um com os 62,7 e 42,1 do README.
+
+Teste: `scripts/investigacoes/que_dia_copiar.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

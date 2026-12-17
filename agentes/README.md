@@ -75,6 +75,12 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Clientes | Palpitou que o cadastro atrasado custava caro | Pedi para seguir para as bases que ainda não tinham leitura própria | Palpite da IA caiu em parte: só afeta o consumo, e 96% do erro vem de dias quase sem mudança |
 | Grupos | Tratava empresa e casa pelo rótulo na explicação | Lembrei que há empresa que não para na folga e casa que age como empresa | Empresa: confirmado em 2 de 38 grupos. Casa: não aparece em nenhum dos 31, porque o grupo soma muitas casas |
 | Outlier de preço | Mantinha o pico só por ser real | Perguntei por que não tirar um valor tão grande | Nas casas com contrato Spot o consumo caiu 44%; nas de Fixo, 11%. O preço mexe com elas |
+| Nomes | Chamava de "grupo" as 69 linhas da base | Pedi que grupo fosse o jeito de consumir | As 69 viraram "unidades de previsão" |
+| Outlier de preço | Explicou pelo risco, e não convenceu | Insisti: por que não excluir algo que não se repete? | O estranho está no preço, não no consumo do dia. O dia fica e o preço não guia a previsão |
+| Que dia copiar | Usava o último dia do mesmo tipo para todos | Propus que cada jeito de consumir, e o Sol, copiem dias diferentes | Confirmado nas casas e no Sol; fraco nas empresas que não param. No total, 1,2%, ainda sem certeza |
 
 **Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
 reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.
+
+**Outro erro da IA, pego por ela antes de entregar:** a primeira versão dizia que separar os jeitos de consumir baixava o erro. Ao sortear
+as semanas, o ganho de 1,2% pode ser sorte. O texto foi corrigido.
