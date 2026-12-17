@@ -714,6 +714,50 @@ ou é a falta de sol. Como as três andam juntas, cada uma foi isolada.
 
 Teste: `scripts/investigacoes/frio_ou_falta_de_sol.py`, com `--relogio` para a última conferência.
 
+## 17/12/2026 · Do zero: dá para confiar na previsão do tempo, e a produção segue o sol?
+
+### Qual previsão existe na hora
+- **Só a da véspera:** a entrega é às 11h da véspera, e a previsão do próprio dia sai às 2h do dia seguinte. Ela acerta mais
+  (meio-dia de 02/06/2022 em Harjumaa: 140 contra 136 medido; a da véspera dizia 324), mas usá-la seria vazamento.
+
+### A previsão da véspera é boa?
+
+| Média do dia, todos os condados | Erro médio |
+|---|---|
+| Temperatura | 0,45 °C |
+| Sol | 11% do sol médio |
+| Sol, repetindo o último dia medido | 29% |
+
+- **Estaria errada se:** errasse tanto quanto repetir o último dia medido. Erra menos da metade.
+- **No ano:** 10% de junho a agosto, 17% de dezembro a fevereiro, quando quase não há sol.
+
+### A produção segue o sol?
+- **Como medir:** kWh do dia divididos pela potência dos painéis. Na unidade 0, a produção de maio foi de 8.830 para 22.115 kWh por dia em um ano, mas a
+  potência dobrou; por kW, foi de 3,61 para 4,45.
+- **Correlação por unidade (mediana):** sol medido, 0,95 nas casas e 0,92 nas empresas. Sol previsto, 0,94 e 0,91.
+- **Conferido de outro jeito:** em cada mês de abril a setembro, dias com previsão de muito sol produzem mais que os de médio, e estes mais que os de
+  pouco. Vale nas 69 unidades.
+
+### Por que a empresa rende menos com pouco sol?
+- **Rendimento:** com sol médio acima de 100 W/m², a casa manda cerca de 1,8 kWh por kW para cada 100 de sol. A empresa vai de 0,48 (pouco sol) a 1,42.
+- **Palpite:** para a rede só vai o que sobra do uso da própria empresa.
+- **Teste:** com o mesmo sol, mês e unidade, no descanso deve sobrar mais. Nas empresas, 132 para cada 100 do dia útil (38 de 38). Nas casas, 101 (20 de 31).
+
+### A neve, sem o frio atrapalhar
+Dias de novembro a março, com pelo menos 1 cm de neve nos 3 dias antes, contra dias da mesma unidade, mês, faixa de sol e faixa de 2 °C. 100 é sem neve.
+
+| | Casas | Empresas |
+|---|---|---|
+| Abaixo de 0 °C | 61 | 49 |
+| Acima de 0 °C | 114 | 105 |
+
+- **Novidade em relação à análise de 15/12:** a queda só aparece abaixo de zero, o que combina com a neve derretendo.
+- **Limite:** há poucos dias parecidos. Sorteando os dias de novo, 90% dos resultados abaixo de zero ficam entre 42 e 82 nas casas e entre 34 e 89 nas
+  empresas. A direção é clara; o tamanho, não. E a base não diz se o painel estava coberto: segue candidata a causa.
+- **Ideia:** no modelo da produção, juntar neve e temperatura abaixo de zero (entrou nas hipóteses).
+
+Teste: `scripts/investigacoes/previsao_e_producao.py`, com `--sorteio` para a última conferência.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
@@ -724,6 +768,7 @@ Teste: `scripts/investigacoes/frio_ou_falta_de_sol.py`, com `--relogio` para a �
 | O sol de Harjumaa serve melhor ao condado 12 | Média do país × Harjumaa |
 | Quando a potência do grupo salta, esquecer a memória antiga melhora a produção | Memória de 14 dias × só os dias depois do salto, no período de escolha |
 | O preço de hoje ajuda a prever amanhã nas casas com contrato Spot | Com e sem o preço de hoje na mesma hora, medindo só esses grupos, no período de escolha |
+| A neve só atrapalha a produção abaixo de zero | Coluna de neve × coluna de neve só com temperatura prevista abaixo de 0 °C, no período de escolha |
 | Na véspera de feriado, as empresas consomem menos | Com e sem uma coluna de véspera, no período de escolha |
 | Mais árvores e uma média de vários modelos chegam perto do 39º lugar | Um modelo × média de modelos |
 
