@@ -140,6 +140,17 @@ def main():
     uteis = total[(abs((total.index - PICO).days) <= 30) & (dia_de_descanso(pd.Series(total.index)).to_numpy() == 0)]
     print(f"  consumo do dia: {total[PICO]:.0f} MWh; dia útil típico dos 60 em volta: {uteis.median():.0f}; posição {(uteis < total[PICO]).sum() + 1} de {len(uteis)}")
 
+    print("\n7. ONDE O ERRO MORA? Consumo, copiando o último dia conhecido, só na escolha")
+    x = e["consumo"][PERTO, 1]
+    x = x[periodos["escolha"](x.index)]
+    real = c.reindex(x.index).where(x.notna())
+    for quem, rotulo in ((0, "casas"), (1, "empresas")):
+        erro, normal = (de(y, quem).sum(axis=1).groupby(y.index.dayofweek).sum() for y in (x, real))
+        print(f"  {rotulo}, % do consumo de segunda a domingo:", (100 * erro / normal).round(0).astype(int).tolist())
+    peso = x.sum().groupby(level=0).sum().sort_values(ascending=False)
+    maiores = peso.index[:5]
+    print(f"  as 5 unidades que mais pesam: {maiores.tolist()}, {100 * peso[maiores].sum() / peso.sum():.0f}% do erro; são empresas: {bool(empresa[maiores].all())}")
+
 
 def por_unidade(x: pd.DataFrame, corte) -> pd.Series:
     """Erro médio de cada unidade no período."""

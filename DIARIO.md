@@ -758,6 +758,30 @@ Dias de novembro a março, com pelo menos 1 cm de neve nos 3 dias antes, contra 
 
 Teste: `scripts/investigacoes/previsao_e_producao.py`, com `--sorteio` para a última conferência.
 
+## 17/12/2026 · Do zero: a primeira previsão
+
+A linha de base escolhida em 16/12 ("por perfil") foi refeita do zero, a partir do palpite mais simples: copiar o último dia conhecido, que é o de
+dois dias antes. Os números bateram com os de 16/12. O que ficou mais claro:
+
+- **Onde o erro mora:** só nas empresas, e só quando um dia útil copia descanso, ou o contrário. De set/2021 a mai/2022, em % do consumo:
+
+| Dia previsto | Seg | Ter | Qua | Qui | Sex | Sáb | Dom |
+|---|---|---|---|---|---|---|---|
+| Casas | 19 | 19 | 15 | 17 | 15 | 17 | 16 |
+| Empresas | 32 | 35 | 11 | 12 | 13 | 44 | 46 |
+
+- **Copiar um dia do mesmo tipo:** nas empresas, o erro do consumo cai de 25,5% para 13,5%. Nas casas, sobe de 16,9% para 17,5%.
+- **Por que olhar em %:** em kWh, cinco unidades de empresas (5, 48, 56, 10 e 52) fazem 56% do erro do consumo e escondem o resto.
+- **Empates:** 3 e 4 dias no consumo das empresas, e 7 e 10 na produção das casas. Fica o menor número de dias.
+- **O empate na produção das empresas** (7 mais perto ou 4 do mesmo tipo, 56,9% cada) foi decidido pelo motivo do descanso. No ano de conferência, o
+  mesmo tipo ganhou: 46,6% contra 48,5%.
+- **Dois números para o descanso:** aqui aparecem 49% (16/12) e 32% (hoje). O primeiro soma todas as empresas, e as grandes pesam mais. O segundo é a
+  unidade típica, com a mesma faixa de sol. Os dois vão na mesma direção.
+- **O que falta à linha de base:** ela só olha para trás. Na unidade 0, em 18/06/2022, ela disse 11.740 kWh e deram 2.511. O sol previsto na véspera era 102,
+  contra 225 a 331 nos outros dias daquela semana. É a informação que o modelo vai usar.
+
+Teste: `scripts/investigacoes/que_dia_copiar.py`, itens 1, 5 e 7.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
