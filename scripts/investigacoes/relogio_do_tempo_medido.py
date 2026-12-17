@@ -16,7 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores, montar, producao  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from enefit.tratar import UNKNOWN  # noqa: E402
 
 MEDIDO = "shortwave_radiation"

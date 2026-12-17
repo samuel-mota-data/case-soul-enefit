@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from enefit.montar import montar, tempo_medido  # noqa: E402
 from enefit.producao import SOL as PREVISTO, prever  # noqa: E402
 

@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import ATRASO_MINIMO, INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import ATRASO_MINIMO, INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from enefit.montar import montar  # noqa: E402
 from enefit.producao import NEVE, SOL, ingredientes, rendimento_recente  # noqa: E402
 

@@ -74,7 +74,7 @@ período anterior (set/2021 a mai/2022).
   de tipo diferente, de 138 a 166 (período de escolha).
 - **Mais detalhe piorou:** a tentativa 4 tem mais escolhas que a 3 e erra mais no ano seguinte. É sinal de overfitting.
 - **Produção solar:** nenhuma distância se destaca. O calendário não explica o sol.
-- **Decisão:** a linha de base é a tentativa 5. Segunda e terça copiam a sexta; quarta a sexta, 2 dias antes; sábado e domingo,
+- **Decisão (valeu até 16/12, quando a linha de base mudou):** a linha de base é a tentativa 5. Segunda e terça copiam a sexta; quarta a sexta, 2 dias antes; sábado e domingo,
   o domingo anterior. Cabe em uma frase e não tem nada ajustado aos dados.
 - **Onde ela erra:** 15% do valor médio no consumo e 50% na produção. A produção é onde a previsão do tempo deve ajudar.
 - **Ressalva:** comparamos as seis tentativas no mesmo ano em que o modelo será medido.
@@ -590,11 +590,50 @@ as 69 linhas da base são **unidades de previsão** (condado, casa ou empresa, e
 
 - **O que se sustenta:** copiar 3 dias em vez de 1 melhora 6,6% (de 3,9% a 9,1% ao sortear as semanas).
 - **O que não se sustenta ainda:** separar os jeitos melhora 1,2%, mas a faixa vai de −0,5% a 2,9%. Pode ser sorte.
-- **Consequência:** a linha de base atual do projeto é mais fraca do que poderia ser. Uma linha de base mais forte deixa menor o ganho do modelo.
-  **Em aberto:** trocar a linha de base oficial. Os números daqui usam só as horas em que todas as regras conseguem prever, então não são
-  comparáveis um a um com os 62,7 e 42,1 do README.
+- **Consequência:** a linha de base do projeto era mais fraca do que poderia ser. Uma linha de base mais forte deixa menor o ganho do modelo.
+  Os números daqui usam só as horas em que todas as regras conseguem prever, então não são comparáveis um a um com os do README.
+- **Decisão:** a linha de base oficial passa a ser "por perfil".
 
 Teste: `scripts/investigacoes/que_dia_copiar.py`.
+
+### O que muda com a linha de base nova
+O modelo é o mesmo. Só a comparação ficou mais difícil. As seções de 15/12 continuam com a linha de base antiga.
+
+| Ano de teste | Linha de base antiga | Linha de base nova | Modelo |
+|---|---|---|---|
+| **Tudo** | 62,7 | **56,1** | **42,0** |
+| Consumo, empresas | 105,3 | 94,0 | 83,5 |
+| Consumo, residências | 27,7 | 26,3 | 17,4 |
+| Produção, empresas | 52,1 | 46,6 | 31,4 |
+| Produção, residências | 59,8 | 52,3 | 30,3 |
+| Erro do saldo, MWh por hora | 6,0 | 5,2 | 2,9 |
+| Energia errada no ano, ao preço da hora | € 8,4 mi | € 7,2 mi | € 4,1 mi |
+
+- **O ganho do modelo caiu de 33% para 25%.** Ele continua ganhando nos doze meses, na produção e no consumo.
+- **Alarme ao vivo:** o modelo perde da linha de base em 18 de 359 dias, na média de 7 dias. Com a antiga, eram 13.
+- **Nos meses do Kaggle:** a linha de base erra 45,3, 39,0 e 81,0. O nosso erro e a distância para o 39º lugar não mudam.
+- **As investigações antigas** continuam usando a primeira linha de base (`ultimo_do_mesmo_tipo`), para os números delas se repetirem.
+
+Testes: `scripts/medir_tudo.py`, `scripts/investigacoes/comprar_ou_vender.py`, `scripts/simular_ao_vivo.py` e
+`scripts/investigacoes/comparar_com_kaggle.py`.
+
+### Por que tem produção à meia-noite?
+- **Minha hipótese:** é a luz fraca da noite.
+- **Faz sentido?** Em junho, sim: na Estônia o céu da meia-noite não escurece por completo.
+- **Estaria errada se:** dezembro, com a noite bem escura, não ficasse perto de zero.
+
+| Produção média por linha (kWh) | Junho | Dezembro |
+|---|---|---|
+| Meio-dia | 507,0 | 10,0 |
+| Meia-noite | 0,96 | 0,56 |
+
+- **Resultado:** ao meio-dia o inverno derruba a produção 50 vezes. À meia-noite ela não cai nem pela metade. A luz não explica,
+  pelo menos não sozinha.
+- **Quem produz:** quatro unidades de empresas (42, 56, 48 e 5) fazem 70% da produção da meia-noite.
+- **Continua em aberto:** pode ser bateria ou outro gerador no mesmo ponto. A base não diz.
+- **Pesa pouco:** em média 0,8 à meia-noite contra 284 ao meio-dia. Nada muda no modelo.
+
+Teste: `scripts/investigacoes/producao_a_noite.py`.
 
 ## Hipóteses para testar
 

@@ -78,6 +78,8 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 | Nomes | Chamava de "grupo" as 69 linhas da base | Pedi que grupo fosse o jeito de consumir | As 69 viraram "unidades de previsão" |
 | Outlier de preço | Explicou pelo risco, e não convenceu | Insisti: por que não excluir algo que não se repete? | O estranho está no preço, não no consumo do dia. O dia fica e o preço não guia a previsão |
 | Que dia copiar | Usava o último dia do mesmo tipo para todos | Propus que cada jeito de consumir, e o Sol, copiem dias diferentes | Confirmado nas casas e no Sol; fraco nas empresas que não param. No total, 1,2%, ainda sem certeza |
+| Linha de base oficial | Mostrou que a linha de base antiga era fraca e deixou a troca em aberto | Decidi: por perfil | Linha de base de 62,7 para 56,1. O ganho do modelo cai de 33% para 25%, numa comparação mais justa |
+| Produção à meia-noite | Anotou como dúvida | Propus que fosse a luz fraca da noite | Testado: de junho para dezembro cai pouco, então a luz não explica sozinha. Quatro unidades de empresas fazem 70% |
 
 **Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
 reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.

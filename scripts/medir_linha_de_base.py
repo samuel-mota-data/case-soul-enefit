@@ -1,4 +1,4 @@
-"""Mede, nas mesmas linhas, o erro de copiar 2 dias antes, 7 dias antes e o último dia do mesmo tipo (a linha de base)."""
+"""Mede, nas mesmas linhas, o erro de copiar 2 dias antes, 7 dias antes, o último dia do mesmo tipo e a linha de base."""
 import sys
 from pathlib import Path
 
@@ -6,10 +6,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, copiar, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, copiar, regua, ultimo_do_mesmo_tipo  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
 
-PREVISOES = {"2_dias": lambda d: copiar(d, 2), "7_dias": lambda d: copiar(d, 7), "regua": regua}
+PREVISOES = {"2_dias": lambda d: copiar(d, 2), "7_dias": lambda d: copiar(d, 7), "mesmo_tipo": ultimo_do_mesmo_tipo, "regua": regua}
 
 
 def erros(d):

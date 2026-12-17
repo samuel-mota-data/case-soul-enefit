@@ -10,7 +10,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RAIZ / "src"), str(Path(__file__).resolve().parent)]
 from enefit import consumo  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, copiar, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, copiar, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from grupos_no_consumo import UNIDADE, jeito_de_consumir  # noqa: E402
 
 

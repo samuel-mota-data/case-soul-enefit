@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from enefit.producao import NEVE, SOL, carregar, ingredientes  # noqa: E402
 
 VISOES = {"luz": ["luz"], "luz e frio": ["luz", "frio"], "luz, frio e neve": ["luz", "frio", "neve"]}

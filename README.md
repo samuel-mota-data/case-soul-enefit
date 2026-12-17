@@ -23,8 +23,10 @@ Só entra no modelo o que já existia nessa hora.
 ## Situação
 
 Em andamento. Hoje o projeto lê as bases e aplica os tratamentos decididos.
-A linha de base copia o último dia conhecido do mesmo tipo e erra 62,7 em média no ano de teste.
-São dois modelos (LightGBM). Juntos erram 42,1 contra 62,7 da linha de base: 30,9 contra 55,6 na produção e 53,2 contra 69,7 no
+A linha de base copia dias que já passaram, e cada perfil copia os dias que mais se parecem com ele: o consumo das casas usa os 3 dias mais perto;
+o das empresas, os 3 do mesmo tipo (útil ou descanso); a produção das casas, os 7 mais perto; a das empresas, os 4 do mesmo tipo.
+Ela erra 56,1 em média no ano de teste.
+São dois modelos (LightGBM). Juntos erram 42,0 contra 56,1 da linha de base: 30,9 contra 49,2 na produção e 53,2 contra 63,0 no
 consumo. Ganham da linha de base nos doze meses do ano de teste.
 Ainda não há painel.
 

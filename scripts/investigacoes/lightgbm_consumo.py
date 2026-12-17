@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores  # noqa: E402
 from enefit.consumo import mesma_hora, nivel_recente  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
 from enefit.montar import montar  # noqa: E402
 from enefit.producao import SOL  # noqa: E402
 from enefit.tratar import precos_no_horario_da_estonia  # noqa: E402

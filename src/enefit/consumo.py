@@ -4,8 +4,7 @@ A ideia do modelo: lembrar como foram os últimos dias do mesmo tipo e ajustar p
 """
 import pandas as pd
 
-from enefit.calendario import dia_de_descanso
-from enefit.linha_de_base import ATRASO_MINIMO
+from enefit.linha_de_base import ATRASO_MINIMO, mesma_hora, por_dia
 from enefit.montar import montar
 from enefit.producao import SOL
 
@@ -20,35 +19,9 @@ COLUNAS = [
 ]
 
 
-def _por_dia(d: pd.DataFrame) -> pd.DataFrame:
-    """Uma linha por dia, uma coluna por produtor e hora."""
-    chave = [d.datetime.dt.normalize().rename("dia"), d.prediction_unit_id, d.datetime.dt.hour.rename("hora")]
-    return d.target.groupby(chave).first().unstack(["prediction_unit_id", "hora"]).asfreq("D")
-
-
-def _para_linhas(d: pd.DataFrame, tabela: pd.DataFrame) -> pd.Series:
-    chave = pd.MultiIndex.from_arrays([d.datetime.dt.normalize(), d.prediction_unit_id, d.datetime.dt.hour])
-    return pd.Series(tabela.stack(["prediction_unit_id", "hora"]).reindex(chave).to_numpy(), index=d.index)
-
-
-def mesma_hora(d: pd.DataFrame, vezes: int) -> pd.Series:
-    """Média da mesma hora nos últimos `vezes` dias do mesmo tipo (útil ou descanso) já conhecidos, até D-2.
-
-    Com vezes=1 é a linha de base, mas sabendo dos feriados.
-    """
-    dias = _por_dia(d)
-    tipo = pd.Series(dia_de_descanso(pd.Series(dias.index)).to_numpy(), index=dias.index)
-    partes = []
-    for t in (0, 1):
-        medias = dias[tipo == t].rolling(vezes, min_periods=1).mean()
-        conhecidas = medias.reindex(dias.index).ffill(limit=10).shift(ATRASO_MINIMO, freq="D")
-        partes.append(conhecidas.reindex(dias.index)[tipo == t])
-    return _para_linhas(d, pd.concat(partes).sort_index())
-
-
 def nivel_recente(d: pd.DataFrame, dias: int) -> pd.Series:
     """Consumo médio por hora do grupo nos últimos `dias` conhecidos, até D-2."""
-    diario = _por_dia(d).T.groupby("prediction_unit_id").mean().T
+    diario = por_dia(d).T.groupby("prediction_unit_id").mean().T
     medias = diario.rolling(dias, min_periods=1).mean().shift(ATRASO_MINIMO, freq="D").stack()
     chave = pd.MultiIndex.from_arrays([d.datetime.dt.normalize(), d.prediction_unit_id])
     return pd.Series(medias.reindex(chave).to_numpy(), index=d.index)
