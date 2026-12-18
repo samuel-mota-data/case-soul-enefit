@@ -89,6 +89,13 @@ Corrigido, o ponto próprio passou à frente (0,37 × 0,35).
 |---|---|---|---|
 | Rede neural | Parar nas árvores | Senti falta de um modelo com backpropagation para baixar mais o erro | Rede GRU junto com as árvores: de 42,0 para 40,1 no ano de teste |
 | 1º lugar do Kaggle | Não tinha estudado, porque em 15/12 eu tinha pedido para testar antes as minhas ideias | Com o caminho próprio fechado, pedi para entender a técnica e os parâmetros do vencedor, sem trocar o que já estava feito | Cada ideia testada uma por vez nos nossos dados, com a fonte citada |
+| Pico de 4.000 € | Explicava só que o preço era real | Dei o motivo que faltava: em milhares de horas, um valor quase não muda a média, e pode ser um sinal | Medido: a média vai de 157,06 para 156,81. Fica |
+| Validação | Seis rodadas, de dezembro a maio | Questionei: pela sazonalidade, setembro deveria ser comparado com setembro | Medido: sem a mesma época no treino, o erro sobe 3%. As rodadas ficam, com o limite declarado |
+| Escolha do modelo | Começou direto no LightGBM e comparou só no fim | Pedi uma corrida com todos os modelos na largada, e só depois cortar colunas | Sete famílias: o LightGBM confirma. Sete colunas fazem o mesmo que 13 e 9 |
+| Modelo em uso | Mantinha o LightGBM sozinho, por ser simples e rápido | Decidi: a previsão sai uma vez por dia, e treinar 25 minutos por mês não é custo. Fica a mistura que menos erra | LightGBM + GRU no código, no painel e no Docker |
+| Tamanho da rede | Usava 64 neurônios, sem teste | Perguntei quantos neurônios e por quê | Testados 32, 64 e 128: com o LightGBM, 64 empata com 128 em um terço do tempo |
+| Rodar fora da máquina | Propôs treino, previsão e painel num `docker compose up` | Pedi para conferir antes o que o enunciado espera da entrega | Painel em http://localhost:8000, com o ano de teste dia a dia |
+| Previsão do tempo | Tinha medido só o sol na regressão da produção (o erro caía 3%) | Levantei a hipótese de que a previsão do tempo é a maior fonte de incerteza, e pedi para ver quanto o modelo acertaria com ela perfeita | Medido nos dois lados: 6% do erro no ano, 43% no pior dia. A IA também achou um erro na própria conta do sol do pior dia (40% virou 27% no dia e 41% das 10h às 13h) |
 
 **Erro da IA:** em 15/12 ela concluiu que o preço era "quase só aparência" olhando só as empresas. O teste já mostrava as casas Spot
 reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o outlier.

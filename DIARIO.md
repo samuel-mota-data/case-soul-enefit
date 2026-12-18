@@ -941,6 +941,154 @@ erro do ano de teste. As escolhas estavam certas. O número mostrado é que era 
 
 Testes: `scripts/medir_linha_de_base.py`, `scripts/investigacoes/dados_crus_ou_ingredientes.py`, `lightgbm_consumo.py` e `gas.py`.
 
+## 17/12/2026 · Perguntas de revisão do método
+
+### O pico de 4.000 € pesa na média?
+Não. É 1 hora em 15.286. A média do preço é 157,06 com ele e 156,81 sem ele, e a mediana é 128,28 nos dois casos.
+- **Decisão:** manter. É real (fonte oficial), quase não pesa, e pode ser um sinal de como o consumo reage ao preço.
+
+### A validação deveria comparar setembro com setembro?
+A base tem 21 meses, então só de setembro a maio existe o mesmo mês em dois anos. Previsão de set/2022 a mai/2023, um mês por vez:
+
+| O modelo treina com | Produção | Consumo | Juntos |
+|---|---|---|---|
+| Só o mesmo mês do ano anterior | 29,9 | 58,5 | 44,2 |
+| Tudo o que veio antes | 28,2 | 54,6 | **41,4** |
+| Tudo, menos a mesma época do ano anterior | 29,8 | 55,7 | 42,7 |
+| Tudo, menos três meses de outra época | 28,6 | 54,5 | 41,5 |
+| Linha de base | 46,0 | 67,7 | 56,8 |
+
+- **Achado:** a época importa. Sem ela no treino o erro sobe 3%. Tirar outros três meses não muda quase nada.
+- **Mas** treinar só com a mesma época é pior do que usar tudo.
+- Copiar o mesmo dia do ano anterior erra 127,0, e 80,5 corrigido pelo tamanho: as unidades mudaram demais.
+- **Decisão:** seguir treinando com tudo o que veio antes. As seis rodadas (dez a mai) não veem verão nem outono, e isso fica
+  dito como limite. O ano de teste cobre os 12 meses, e em 9 deles o modelo já viu o mesmo mês do ano anterior.
+
+### E se a largada fosse uma corrida com todos os modelos?
+Sete famílias, todas as colunas (25 na produção, 27 no consumo), mesmas seis rodadas:
+
+| Família | Produção | Consumo | Tempo (as duas) |
+|---|---|---|---|
+| Linha de base | 33,0 | 61,8 | |
+| Regressão linear | 28,6 | 71,2 | 25 s |
+| Vizinhos mais próximos | 30,5 | 76,5 | 33 s |
+| Uma árvore | 24,4 | 61,9 | 6 s |
+| Floresta aleatória | 25,7 | 59,1 | 3,5 min |
+| **LightGBM** | **21,7** | **56,1** | 2 min |
+| Rede neural simples | 19,9 | 65,9 | 8 min |
+| Rede recorrente (GRU) | 20,0 | 54,5 | 17 min |
+
+- Com 1 em cada 5 dias de treino, o LightGBM fica em primeiro nos dois lados (23,0 e 57,8). A amostra bastaria para escolher.
+- **Decisão:** seguir com ele. É o melhor entre os rápidos, e o único deles que ganha da linha de base nos dois lados com folga.
+
+### E que colunas ficam?
+Embaralhando uma por vez e tirando as que menos importam:
+
+| Colunas | Produção | Consumo |
+|---|---|---|
+| Todas | 21,7 | 56,1 |
+| As 13 que mais importam | 21,4 | 53,1 |
+| As 7 que mais importam | 21,5 | **52,6** |
+| As 3 que mais importam | 24,0 | 57,8 |
+| As que estão em uso (13 e 9) | 21,6 | 54,2 |
+
+- **Achado:** coluna demais atrapalha, principalmente no consumo. Produção: potência, sol previsto, unidade e memória. Consumo: o ritmo
+  dos últimos dias, a unidade, e o que muda no sol e no frio.
+- No ano de teste, as sete de cada lado erram 42,4, e as que estão em uso, 42,0. É empate.
+- **Decisão:** não trocar. Os dois caminhos chegam ao mesmo lugar. O ganho de 3% no consumo não se repetiu no ano: mais um sinal de que
+  seis rodadas sem verão contam só parte da história.
+
+Testes: `scripts/investigacoes/validar_por_estacao.py`, `triagem_de_modelos.py` e `colunas_que_ficam.py`.
+
+## 18/12/2026 · O modelo em uso passa a ser LightGBM + GRU
+
+**Decisão:** a previsão sai uma vez por dia. Treinar 25 minutos uma vez por mês não é custo, e a mistura é a que
+menos erra. O modelo em uso passa a ser a mistura.
+
+- **Como os dois se juntam:** em cada hora, a previsão é a média simples do LightGBM com a média de 3 redes GRU (sementes 0, 1
+  e 2): `(LightGBM + GRU) / 2`. A mistura foi escolhida no período de escolha, antes de olhar o ano de teste.
+- **Tempo:** o LightGBM treina em cerca de 1 minuto. O conjunto inteiro (LightGBM e seis redes: 3 sementes × 2 lados) levou
+  43 minutos num computador de 4 núcleos e 16 GB, sem placa de vídeo. Prever o ano inteiro leva 52 segundos; um dia, menos que isso.
+- **Código:** `src/enefit/previsao.py` (classe `Conjunto`), `src/enefit/rede.py` e `src/enefit/arvores.py`.
+
+### Quantos neurônios?
+
+Os 64 eram o padrão do código, sem teste. Cada tamanho previu os seis meses de escolha (dez/2021 a mai/2022), treinando só
+com o que veio antes, com uma semente e 10 voltas. O LightGBM sozinho erra 21,6 na produção e 54,2 no consumo.
+
+| Neurônios | Produção, sozinha | Produção, com LightGBM | Consumo, sozinha | Consumo, com LightGBM | Minutos para os 6 treinos (produção + consumo) |
+|---|---|---|---|---|---|
+| 32 | 20,7 | 20,2 | 53,4 | 52,4 | 8,6 + 8,3 |
+| 64 | 20,2 | **19,9** | 52,9 | **52,0** | 8,9 + 13,2 |
+| 128 | 20,4 | **19,9** | 52,4 | **52,0** | 28,0 + 30,3 |
+
+- **Achado:** junto do LightGBM, que é como a rede é usada, 64 e 128 empatam. A diferença é de 0,05, menor que a variação
+  entre sementes (uns 0,2). O 128 leva três vezes mais tempo. O 32 erra mais.
+- **Decisão:** ficam os 64. Era o tamanho já medido no ano de teste, então os números do ano não mudam.
+
+Teste: `scripts/investigacoes/tamanho_da_rede.py`.
+
+### O que muda nos números do ano de teste
+
+Antes, os números de decisão vinham do LightGBM treinado de novo a cada mês. Agora vêm do modelo em uso, treinado uma vez,
+antes do ano.
+
+| | Antes (LightGBM, todo mês) | Agora (LightGBM + GRU) |
+|---|---|---|
+| Erro médio por unidade e hora (kWh) | 41,4 | **40,1** |
+| Erro do saldo (MWh por hora) | 2,9 | 2,8 |
+| Horas devolvendo energia avisadas | 89% | 88,1% |
+| Faixa de confiança (meta 80%) | 78% | 77,6% |
+| Dias com alarme | 18 de 359 | **12 de 359** |
+| Energia prevista errado no ano | € 4,1 milhões | € 4,0 milhões |
+
+- **Achado:** por unidade, a mistura erra 3% menos. Somando todos os clientes, os erros se compensam e o saldo melhora pouco (2,9 para 2,8).
+  O alarme acende menos.
+- **Treinar todo mês ajuda pouco:** o LightGBM vai de 42,0 (uma vez) a 41,4 (todo mês). A rotina mensal fica, porque é barata
+  e acompanha os clientes novos.
+- **O painel** (`python -m enefit.servico painel`) mostra esse mesmo ano, dia a dia. Exemplo, 10/05/2023: erro de 4,5 MWh
+  por hora contra 8,7 da linha de base, 9 horas vendendo energia previstas e 9 reais, 83% das horas dentro da faixa.
+
+### E se a previsão do tempo acertasse 100%?
+
+**Minha hipótese:** a previsão do tempo é onde está a incerteza. Ela não está sob controle e não acerta sempre. Se
+acertasse, quanto o modelo melhoraria?
+
+**Como medir:** três LightGBM iguais em tudo, treinados antes de junho de 2022 e medidos no ano seguinte. Muda só o tempo
+do dia previsto: a previsão da véspera (o de sempre); o tempo que fez; e os dois juntos. Com mais informação e nada a
+menos, "os dois" é o teto mais justo. Na vida real é impossível: às 11h da véspera, o tempo de amanhã ainda não aconteceu.
+
+| | Linha de base | Modelo | Tempo que fez | Os dois |
+|---|---|---|---|---|
+| Erro por unidade e hora (kWh) | 56,1 | 41,9 | 40,7 | 40,1 |
+| Produção, em % da energia | 44,2% | 27,5% | 26,6% | 25,5% |
+| Consumo, em % da energia | 13,2% | 11,1% | 10,8% | 10,8% |
+| Saldo de todos os clientes (MWh por hora) | 5,22 | 2,92 | 2,84 | **2,74** |
+
+- **Achado 1, o ano:** sabendo o tempo exato, o erro do saldo cai 6%. A previsão do tempo responde por uma parte pequena
+  do erro; o resto vem de outras causas, como o consumo das empresas e os clientes que entram.
+- **Achado 2, dia a dia:** os dias, em 4 grupos de 91, pelo tamanho do erro da previsão do sol (em W/m², para não favorecer
+  o inverno, quando há pouco sol):
+
+| A previsão do sol | Acertou (~2%) | Errou pouco (~6%) | Errou médio (~9%) | Errou muito (~18%) |
+|---|---|---|---|---|
+| Erro do saldo, modelo (MWh por hora) | 2,23 | 2,89 | 2,92 | **3,64** |
+| Erro do saldo, sabendo o tempo | 2,14 | 2,79 | 2,81 | 3,23 |
+
+  O erro sobe junto com o erro do sol (correlação dia a dia de 0,25 no saldo e 0,36 na produção). Mas, mesmo sabendo o
+  tempo, os dias do último grupo erram mais: são, na maioria, de primavera e verão, com mais energia. Saber o tempo tira
+  11% do erro desses dias.
+- **Achado 3, o pior dia (06/04/2023):** com o tempo que fez, o erro cairia de 13,7 para 7,8 MWh por hora (43% menos), abaixo
+  da linha de base (8,5). Das 10h às 13h, a previsão prometeu 41% mais sol do que veio. Neste dia, a previsão do tempo
+  explica quase metade do erro.
+- **Leitura:** a previsão do tempo explica os piores dias, não a média do ano.
+- **Correção:** `piores_dias.py` dizia "40% mais sol na média do dia". Aquela conta comparava a
+  previsão por condado com o tempo medido em todos os 112 pontos, inclusive no mar e nos países vizinhos. Na mesma base, a
+  diferença do dia é de 27%; das 10h às 13h, de 41%.
+- **Limite:** o "tempo que fez" é o medido nos pontos do mapa, não em cima dos painéis. Medido só com o LightGBM.
+
+Teste: `scripts/investigacoes/previsao_do_tempo_perfeita.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
