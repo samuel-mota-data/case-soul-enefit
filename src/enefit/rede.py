@@ -15,7 +15,9 @@ from torch import nn
 # Não são quantidade, são nomes: cada um vira uma lista de números que a rede aprende. O valor é o tamanho da lista.
 NOMES = {"prediction_unit_id": 8, "hora": 8, "county": 6, "product_type": 3, "dia_semana": 4}
 DESCONHECIDO = 0  # nome que não estava no treino
-PADRAO = {"formato": "gru", "neuronios": 64, "voltas": 20, "passo": 2e-3, "dias_por_vez": 64, "dropout": 0.1}
+# 64 neurônios: testados 32, 64 e 128 (scripts/investigacoes/tamanho_da_rede.py). Junto do LightGBM, 64 e 128 empatam,
+# e o 128 leva três vezes mais tempo; o 32 erra mais.
+PADRAO = {"formato": "gru", "neuronios": 64, "voltas": 10, "passo": 2e-3, "dias_por_vez": 128, "dropout": 0.1}
 
 
 class Rede(nn.Module):

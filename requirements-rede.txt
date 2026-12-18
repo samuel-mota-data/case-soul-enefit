@@ -1,3 +1,2 @@
-# Só para os estudos da rede neural. O modelo em uso não precisa dela.
+# A rede agora faz parte do modelo em uso: o torch está em requirements.txt.
 -r requirements.txt
-torch==2.15.0

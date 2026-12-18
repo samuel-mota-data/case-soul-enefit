@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-pytest.importorskip("torch", reason="a rede é um estudo à parte: pip install -r requirements-rede.txt")
+pytest.importorskip("torch", reason="falta o torch: pip install -r requirements.txt")
 from enefit.rede import Modelo  # noqa: E402
 
 COLUNAS = ["sol", "hora", "prediction_unit_id"]

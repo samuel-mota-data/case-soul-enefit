@@ -24,7 +24,8 @@ def main():
     tudo["regua"] = regua(tudo)
     chave = ["prediction_unit_id", "is_consumption", "datetime"]
     for nome, (inicio, fim, deles) in PERIODOS.items():
-        p = previsao.treinar_e_prever(tabelas, inicio, fim).rename(columns={"lado": "is_consumption"})
+        # medido com o LightGBM sozinho
+        p = previsao.treinar_e_prever(tabelas, inicio, fim, redes=0).rename(columns={"lado": "is_consumption"})
         # Todas as linhas do período entram: onde falta ingrediente, vale a linha de base; sem passado nenhum, zero.
         t = tudo[(tudo.datetime >= inicio) & (tudo.datetime < fim)].merge(p[[*chave, "previsto"]], on=chave, how="left", validate="one_to_one")
         sem_modelo = t.previsto.isna().mean()
