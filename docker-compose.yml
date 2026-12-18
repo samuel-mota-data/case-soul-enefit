@@ -1,0 +1,23 @@
+# docker compose up: treina (só na primeira vez; 43 min num computador de 4 núcleos) e abre o painel em http://localhost:8000
+# Os dados não vão na imagem: ficam em ./dados, baixados como explica o README.
+services:
+  treinar:
+    build: .
+    image: case-enefit
+    command: ["python", "-m", "enefit.servico", "treinar"]
+    volumes:
+      - ./dados:/app/dados
+      - ./modelos:/app/modelos
+
+  painel:
+    image: case-enefit
+    command: ["python", "-m", "enefit.servico", "painel"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dados:/app/dados
+      - ./modelos:/app/modelos
+      - ./saidas:/app/saidas
+    depends_on:
+      treinar:
+        condition: service_completed_successfully

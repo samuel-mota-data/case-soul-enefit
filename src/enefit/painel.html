@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Previsão de energia · clientes com painel solar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root{--bg:#0a1d3f;--card:#13295a;--card2:#1b3470;--ink:#f3f5fb;--mut:#a9b6dc;--grid:#2b468a;--mod:#d8e63b;--base:#8fa3d8;--red:#ff7a7a;--ok:#5fd39a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:0 auto;padding:28px 32px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font-size:30px;margin:0;letter-spacing:-.5px}.sub{color:var(--mut);margin-top:4px}
+.ctrl{display:flex;gap:8px;align-items:center}
+.ctrl button,.ctrl input{background:var(--card);color:var(--ink);border:1px solid var(--grid);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.ctrl input{color-scheme:dark}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.kpi{background:var(--card);border-radius:18px;padding:16px 18px}.kpi b{display:block;font-size:30px;margin:6px 0 2px}.kpi small{color:var(--mut)}
+.kpi .t{color:var(--mut);font-size:14px}.bom{color:var(--ok)}.ruim{color:var(--red)}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 2px}.card p{margin:0 0 8px;color:var(--mut);font-size:14px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:4px 0 6px}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+svg{width:100%;display:block}svg text{fill:var(--mut);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:#0d2148;border:1px solid var(--grid);border-radius:10px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap}
+footer{color:var(--mut);font-size:13px;margin-top:8px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.dois{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><h1>Energia dos clientes com painel solar</h1><div class="sub">Previsão feita às 11h da véspera, hora a hora, para o grupo de clientes inteiro</div></div>
+<div class="ctrl"><button id="ant" aria-label="dia anterior">◀</button><input type="date" id="dia"><button id="prox" aria-label="dia seguinte">▶</button></div></header>
+<section class="kpis">
+<div class="kpi"><span class="t">Erro do modelo no dia</span><b id="k1">–</b><small id="k1s"></small></div>
+<div class="kpi"><span class="t">Horas vendendo energia</span><b id="k2">–</b><small id="k2s"></small></div>
+<div class="kpi"><span class="t">Faixa de confiança</span><b id="k3">–</b><small id="k3s"></small></div>
+<div class="kpi"><span class="t">Alarme</span><b id="k4">–</b><small id="k4s"></small></div>
+</section>
+<div class="card"><h2>Saldo hora a hora</h2><p>Consumo menos produção, em MWh. Acima de zero, a distribuidora compra energia. Abaixo, ela vende.</p>
+<div class="leg"><span><i style="background:var(--mod)"></i>previsão</span><span><i style="background:var(--mod);opacity:.3;height:10px"></i>faixa de confiança</span><span><i style="background:var(--ink)"></i>o que aconteceu</span><span><i style="background:repeating-linear-gradient(90deg,var(--base) 0 4px,transparent 4px 7px)"></i>linha de base</span></div>
+<svg id="g1" viewBox="0 0 1200 330"></svg></div>
+<div class="dois">
+<div class="card"><h2>Consumo</h2><p>Energia que os clientes puxam da rede, MWh</p><svg id="g2" viewBox="0 0 580 200"></svg></div>
+<div class="card"><h2>Produção</h2><p>Energia que os clientes mandam para a rede, MWh</p><svg id="g3" viewBox="0 0 580 200"></svg></div>
+</div>
+<div class="card"><h2>O ano inteiro</h2><p>Erro médio de cada dia, MWh por hora. Clique num dia para abrir.</p>
+<div class="leg"><span><i style="background:var(--mod)"></i>modelo</span><span><i style="background:var(--base)"></i>linha de base</span></div>
+<svg id="g4" viewBox="0 0 1200 170"></svg></div>
+<footer id="rod"></footer>
+</main><div class="tip" id="tip"></div>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',f1=v=>v==null?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+let DIAS=[],atual=null;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+function escala(v0,v1,p0,p1){return v=>p0+(v-v0)/(v1-v0||1)*(p1-p0)}
+function eixos(svg,W,H,m,ymin,ymax,zero){const Y=escala(ymin,ymax,H-m.b,m.t),X=escala(0,23,m.l,W-m.r);
+ const passo=[1,2,5,10,20,50,100,200,500].find(s=>(ymax-ymin)/s<=6)||1000;
+ for(let v=Math.ceil(ymin/passo)*passo;v<=ymax;v+=passo){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v===0&&zero?'#8fa3d8':'#2b468a','stroke-width':v===0&&zero?1.5:1},svg);el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=v.toLocaleString('pt-BR')}
+ for(let h=0;h<24;h+=3)el('text',{x:X(h),y:H-m.b+18,'text-anchor':'middle'},svg).textContent=h+'h';return{X,Y}}
+function linha(svg,pts,cor,larg,traco){const d=pts.filter(p=>p[1]!=null).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');el('path',{d,fill:'none',stroke:cor,'stroke-width':larg,'stroke-linejoin':'round','stroke-linecap':'round',...(traco?{'stroke-dasharray':traco}:{})},svg)}
+function dica(svg,X,H,m,horas,texto){const r=el('line',{y1:m.t,y2:H-m.b,stroke:'#a9b6dc','stroke-width':1,opacity:0},svg);
+ svg.onmousemove=e=>{const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*svg.viewBox.baseVal.width;let h=Math.round((x-X(0))/(X(1)-X(0)));h=Math.max(0,Math.min(23,h));const q=horas.find(z=>z.hora===h);if(!q)return;
+  r.setAttribute('x1',X(h));r.setAttribute('x2',X(h));r.setAttribute('opacity',.6);const t=$('tip');t.innerHTML=texto(q);t.style.display='block';t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'};
+ svg.onmouseleave=()=>{r.setAttribute('opacity',0);$('tip').style.display='none'}}
+function saldo(h){const g=$('g1');g.innerHTML='';const W=1200,H=330,m={l:56,r:20,t:14,b:30};
+ const vs=h.flatMap(q=>[q.previsto,q.real,q.regua,q.baixo,q.alto]).filter(v=>v!=null);const{X,Y}=eixos(g,W,H,m,Math.min(0,...vs)*1.08,Math.max(0,...vs)*1.08,true);
+ const fx=h.filter(q=>q.baixo!=null);if(fx.length)el('path',{d:fx.map((q,i)=>(i?'L':'M')+X(q.hora)+' '+Y(q.alto)).join('')+fx.slice().reverse().map(q=>'L'+X(q.hora)+' '+Y(q.baixo)).join('')+'Z',fill:'#d8e63b',opacity:.18},g);
+ linha(g,h.map(q=>[X(q.hora),q.regua==null?null:Y(q.regua)]),'#8fa3d8',2,'5 5');linha(g,h.map(q=>[X(q.hora),q.real==null?null:Y(q.real)]),'#f3f5fb',2.5);linha(g,h.map(q=>[X(q.hora),Y(q.previsto)]),'#d8e63b',3);
+ el('text',{x:W-m.r,y:Y(0)-6,'text-anchor':'end'},g).textContent='compra ↑   vende ↓';
+ dica(g,X,H,m,h,q=>`<b>${q.hora}h</b><br>previsão ${f1(q.previsto)} MWh<br>faixa ${f1(q.baixo)} a ${f1(q.alto)}<br>aconteceu ${f1(q.real)}<br>linha de base ${f1(q.regua)}`)}
+function lado(id,h,p,r){const g=$(id);g.innerHTML='';const W=580,H=200,m={l:48,r:12,t:10,b:28};const vs=h.flatMap(q=>[q[p],q[r]]).filter(v=>v!=null);
+ const{X,Y}=eixos(g,W,H,m,0,Math.max(...vs)*1.1);linha(g,h.map(q=>[X(q.hora),q[r]==null?null:Y(q[r])]),'#f3f5fb',2);linha(g,h.map(q=>[X(q.hora),Y(q[p])]),'#d8e63b',2.5);
+ dica(g,X,H,m,h,q=>`<b>${q.hora}h</b><br>previsão ${f1(q[p])} MWh<br>aconteceu ${f1(q[r])}`)}
+function ano(){const g=$('g4');g.innerHTML='';const W=1200,H=170,m={l:48,r:10,t:8,b:26},n=DIAS.length,mx=Math.max(...DIAS.map(d=>Math.max(d.modelo,d.regua)));
+ const Y=escala(0,mx,H-m.b,m.t),bw=(W-m.l-m.r)/n;[0,mx/2,mx].forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#2b468a'},g);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},g).textContent=Math.round(v)});
+ DIAS.forEach((d,i)=>{const x=m.l+i*bw,s=d.dia===atual;el('rect',{x:x+.3,y:Y(d.modelo),width:Math.max(1,bw-.6),height:H-m.b-Y(d.modelo),fill:s?'#f3f5fb':'#d8e63b',rx:1},g).onclick=()=>abrir(d.dia);
+  if(d.dia.endsWith('-01'))el('text',{x,y:H-8},g).textContent=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+d.dia.slice(5,7)-1]});
+ linha(g,DIAS.map((d,i)=>[m.l+(i+.5)*bw,Y(d.regua)]),'#8fa3d8',1.5)}
+async function abrir(d){const r=await fetch('/api/dia?d='+d);if(!r.ok)return;const j=await r.json();atual=d;$('dia').value=d;
+ const ganho=j.erro_regua?Math.round((1-j.erro_modelo/j.erro_regua)*100):null;
+ $('k1').textContent=f1(j.erro_modelo)+' MWh';$('k1s').innerHTML=`por hora · linha de base ${f1(j.erro_regua)}`+(ganho==null?'':` · <span class="${ganho>=0?'bom':'ruim'}">${ganho>=0?ganho+'% menos':(-ganho)+'% mais'}</span>`);
+ $('k2').textContent=j.horas_vendendo_previstas+' previstas';$('k2s').textContent=j.horas_vendendo_reais+' aconteceram';
+ $('k3').textContent=j.faixa_acertou==null?'–':j.faixa_acertou+'% das horas';$('k3s').textContent='meta: '+j.confianca+'% das horas dentro da faixa';
+ $('k4').innerHTML=j.alarme?'<span class="ruim">atenção</span>':'<span class="bom">normal</span>';$('k4s').textContent=j.alarme?'a linha de base ganhou na última semana conhecida':'o modelo ganha da linha de base na última semana conhecida';
+ saldo(j.horas);lado('g2',j.horas,'consumo_previsto','consumo_real');lado('g3',j.horas,'producao_previsto','producao_real');ano();
+ $('rod').textContent=`Modelo: média de LightGBM e 3 redes GRU, treinado só com dados antes de ${j.treinado_ate.split('-').reverse().join('/')}. O painel repete o ano seguinte como se fosse ao vivo.`}
+function andar(k){const i=DIAS.findIndex(d=>d.dia===atual)+k;if(DIAS[i])abrir(DIAS[i].dia)}
+$('ant').onclick=()=>andar(-1);$('prox').onclick=()=>andar(1);$('dia').onchange=e=>abrir(e.target.value);
+fetch('/api/dias').then(r=>r.json()).then(d=>{DIAS=d;$('dia').min=d[0].dia;$('dia').max=d[d.length-1].dia;abrir(d.find(x=>x.dia==='2023-05-10')?'2023-05-10':d[d.length-1].dia)});
+</script></body></html>

@@ -1,6 +1,7 @@
 """Repete o ano de teste como se fosse ao vivo: prevê, dá a faixa de confiança, espera o valor real e mede o erro.
 
-Usa dados/processados/previsoes_teste.parquet (scripts/medir_tudo.py), com o modelo treinado de novo a cada mês.
+Usa dados/processados/previsoes_teste.parquet (scripts/medir_tudo.py), com o modelo em uso
+(LightGBM + GRU), treinado uma vez, antes do ano de teste.
 O que se mede é o saldo do grupo todo: consumo menos produção, em MWh.
 """
 import sys

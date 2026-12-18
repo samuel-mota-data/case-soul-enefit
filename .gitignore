@@ -8,3 +8,7 @@ __pycache__/
 *.pyc
 .env
 kaggle.json
+
+# gerados pelo serviço
+modelos/
+saidas/
