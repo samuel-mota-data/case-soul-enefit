@@ -13,7 +13,8 @@ services:
     image: case-enefit
     command: ["python", "-m", "enefit.servico", "painel"]
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${PORTA:-8000}:8000"  # só nesta máquina; num servidor, quem atende de fora é o proxy com HTTPS
+    restart: unless-stopped
     volumes:
       - ./dados:/app/dados
       - ./modelos:/app/modelos
