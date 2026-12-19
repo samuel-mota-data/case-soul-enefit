@@ -72,56 +72,52 @@ Resumo do [DIARIO.md](DIARIO.md), que tem cada teste e o script que o reproduz. 
 | Tempo medido (`historical_weather.csv`) | No inverno, o sol medido chega 1 hora depois da produção | Registrei e usei o tempo medido só para a neve das últimas 96 horas | Corrigir o relógio não muda o modelo (erro de 30,44 contra 30,45) |
 | Pontos e condados (`weather_station_to_county_mapping.csv`, `county_id_to_name_map.json`) | Pontos sem condado no mar, na Rússia e na Letônia | Testei se havia sinal de painel no mar | O sol do próprio condado explica melhor a produção em 13 dos 15 condados e empata em 2 |
 
-## Como rodar do zero, com Docker
+## Como rodar do zero
 
-Precisa do [Docker Desktop](https://www.docker.com/products/docker-desktop/) e dos dados (não vão no repositório; ver
-[dados/LEIA-ME.md](dados/LEIA-ME.md)).
+Precisa do [Docker Desktop](https://www.docker.com/products/docker-desktop/) e dos dados, que não vão no repositório
+([dados/LEIA-ME.md](dados/LEIA-ME.md) explica como baixar).
 
-1. Baixe o zip da base e coloque em `dados/`.
-2. Extraia as bases, já dentro do contêiner:
+1. Coloque o zip da base em `dados/` e extraia as bases:
    ```
    docker compose run --rm treinar python scripts/preparar_dados.py dados/predict-energy-behavior-of-prosumers.zip
    ```
-3. Suba tudo:
+2. Suba tudo:
    ```
    docker compose up
    ```
-   Na primeira vez, o serviço `treinar` monta as tabelas e treina o LightGBM e as três redes GRU, nos dois lados
-   (43 minutos num computador de 4 núcleos e 16 GB, sem placa de vídeo). O modelo fica em `modelos/`; nas próximas vezes, ele só confere que existe.
-   Depois, o `painel` abre em **http://localhost:8000**.
-4. A previsão de um dia, em arquivo (o job do dia):
+   Na primeira vez, o modelo é treinado (43 minutos num computador de 4 núcleos e 16 GB, sem placa de vídeo) e fica em
+   `modelos/`. Depois, o painel abre em **http://localhost:8000**.
+3. A previsão de um dia, em arquivo (o job diário):
    ```
    docker compose run --rm painel python -m enefit.servico prever 2023-05-10
    ```
-   Grava em `saidas/` a previsão de cada unidade e hora e o saldo com a faixa de confiança.
-
-**O que o painel mostra:** a base é histórica, então o painel repete o ano de junho de 2022 a maio de 2023 como se fosse
-ao vivo. O modelo treinou só com o que veio antes. Para cada dia: o saldo previsto hora a hora (comprar ou vender), a faixa
-de confiança, o que aconteceu e a linha de base. Embaixo, o erro de cada dia do ano. As mesmas informações saem em JSON em
-`/api/dias` e `/api/dia?d=2023-05-10`.
+   Grava em `saidas/` a previsão de cada unidade e hora, e o saldo com a faixa de confiança.
 
 Para treinar de novo: `docker compose run --rm treinar python -m enefit.servico treinar --forcar`.
 
-## Como rodar do zero, sem Docker
+## O painel
 
-Testado no Python 3.14.
+A base é histórica, então o painel repete o ano de teste (junho de 2022 a maio de 2023) como se fosse ao vivo. O modelo
+treinou só com o que veio antes. Para cada dia: o saldo previsto hora a hora (comprar ou vender), a faixa de confiança, o
+que aconteceu e a linha de base. Embaixo, o erro de cada dia do ano. Os mesmos dados saem em JSON em `/api/dias` e
+`/api/dia?d=2023-05-10`.
+
+## Para desenvolver, sem Docker
+
+Para rodar os testes e os estudos. Testado no Python 3.14.
 
 ```
 python -m venv .venv
-.venv\Scripts\activate          (Linux/Mac: source .venv/bin/activate)
+.venv\Scripts\activate             (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
 python scripts/preparar_dados.py "caminho/do/predict-energy-behavior-of-prosumers.zip"
 pytest
-python scripts/medir_linha_de_base.py
-python scripts/medir_tudo.py       # o modelo em uso no ano de teste; leva uns 40 minutos
-python scripts/simular_ao_vivo.py  # previsão, faixa de confiança e erro, dia a dia
-set PYTHONPATH=src                 (Linux/Mac: export PYTHONPATH=src)
-python -m enefit.servico treinar
-python -m enefit.servico painel
+python scripts/medir_tudo.py        # refaz os números do README; leva uns 40 minutos
 ```
 
-Os estudos que levaram às escolhas ficam em `scripts/investigacoes/`. Alguns demoram de 1 a 2 horas, como
-`rede_neural.py`, `tamanho_da_rede.py` e `triagem_de_modelos.py`.
+O serviço também roda direto, com `PYTHONPATH=src`: `python -m enefit.servico treinar` e depois
+`python -m enefit.servico painel`. Os estudos que levaram às escolhas ficam em `scripts/investigacoes/`; alguns levam de
+1 a 2 horas, como `rede_neural.py`, `tamanho_da_rede.py` e `triagem_de_modelos.py`.
 
 ## Onde está cada coisa
 
