@@ -58,6 +58,20 @@ O modelo em uso ganha da linha de base nos doze meses.
 
 Números: `scripts/medir_tudo.py`, `scripts/simular_ao_vivo.py` e `scripts/investigacoes/comprar_ou_vender.py`.
 
+## Diário de bordo, por base
+
+Resumo do [DIARIO.md](DIARIO.md), que tem cada teste e o script que o reproduz. O uso de IA está em [agentes/](agentes/README.md).
+
+| Base | O que encontrei | O que fiz | O que aprendi |
+|---|---|---|---|
+| Consumo e produção (`train.csv`) | 528 horas vazias, todas às 3h dos dias de troca do horário de verão | Tirei: essa hora não existe na primavera e se repete no outono | No descanso, as casas consomem mais e as empresas, menos; no feriado, as empresas caem 31%. As 69 unidades são 31 de casas e 38 de empresas |
+| Clientes (`client.csv`) | A potência instalada dobrou: de 71 para 148 MW | Passei a prever por kW, e não o total | Por kW, o erro do modelo da produção cai de 32,4 para 23,6 (média das seis rodadas). O cadastro chega com 2 dias de atraso: pesa pouco no ano, mas clientes novos ainda causam erro |
+| Preço da luz (`electricity_prices.csv`) | Pico de 4.000 €/MWh em 17/08/2022, e o relógio 1 hora atrás | Mantive o pico, que é real, e somei 1 hora na leitura | No pico, as casas no contrato Spot consumiram 44% menos; as de preço fixo, 11%. Na previsão, o preço quase não mudou o erro e ficou de fora |
+| Preço do gás (`gas_prices.csv`) | Anda junto com o preço da luz | Testei na previsão do consumo | Piorou o erro, mesmo tratado; ficou de fora |
+| Previsão do tempo (`forecast_weather.csv`) | 63 dos 112 pontos sem condado, e radiação negativa em 1,2% das linhas | Usei só os 49 pontos com condado; o condado 12, sem local, recebe a média do país | Mesmo com o tempo perfeito, o erro do saldo cairia só 6% no ano; no pior dia, 43% |
+| Tempo medido (`historical_weather.csv`) | No inverno, o sol medido chega 1 hora depois da produção | Registrei e usei o tempo medido só para a neve das últimas 96 horas | Corrigir o relógio não muda o modelo (erro de 30,44 contra 30,45) |
+| Pontos e condados (`weather_station_to_county_mapping.csv`, `county_id_to_name_map.json`) | Pontos sem condado no mar, na Rússia e na Letônia | Testei se havia sinal de painel no mar | O sol do próprio condado explica melhor a produção em 13 dos 15 condados e empata em 2 |
+
 ## Como rodar do zero, com Docker
 
 Precisa do [Docker Desktop](https://www.docker.com/products/docker-desktop/) e dos dados (não vão no repositório; ver
@@ -118,7 +132,7 @@ Os estudos que levaram às escolhas ficam em `scripts/investigacoes/`. Alguns de
 | `Dockerfile`, `docker-compose.yml` | O serviço rodando fora da máquina de quem desenvolveu |
 | `scripts/` | Preparar os dados e as investigações |
 | `tests/` | Conferem os tratamentos e provam que não há vazamento |
-| `agentes/` | Como a IA foi usada |
+| `agentes/` | Como a IA foi usada: configuração, pedidos e o registro de cada decisão |
 
 ## Limitações conhecidas
 
@@ -126,3 +140,11 @@ Os estudos que levaram às escolhas ficam em `scripts/investigacoes/`. Alguns de
 - O condado 12 ("UNKNOWN") não tem localização. Usa o tempo médio do país, que explica pouco a produção dele.
 - A base só tem clientes com painel solar. O saldo (comprar ou vender) vale para esse grupo, não para todos os clientes.
 - O preço do desbalanço não está na base. Os valores em euros usam o preço da bolsa na hora.
+- Os euros são uma ordem de grandeza (energia prevista errado vezes o preço da bolsa), não a economia real: o custo real
+  usa o preço do desbalanço.
+- A faixa de confiança promete 80% das horas dentro dela e entregou 77,6% no ano de teste; o pior mês foi dezembro, com 66%.
+  Duas saídas ainda não testadas: olhar mais dias de erro, ou alargar a faixa até ela entregar 80% nas seis rodadas.
+- O consumo das empresas concentra o erro: as unidades 5 e 48 fazem um terço do erro do consumo das empresas.
+- O cadastro de clientes chega com 2 dias de atraso. Quando entram muitos clientes de uma vez, o modelo erra até aprender.
+- As seis rodadas vão de dezembro a maio. Sem a mesma época do ano no treino, o erro sobe 3%.
+- O treino completo leva 43 minutos num computador de 4 núcleos, sem placa de vídeo.

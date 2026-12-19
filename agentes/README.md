@@ -1,7 +1,14 @@
 # Como a IA foi usada
 
 **Ferramenta:** Claude Code (modelo Claude Opus 5.5), um agente de IA com acesso aos arquivos deste projeto.
+
 **Divisão:** a IA explora, calcula e escreve o código. Eu questiono, confiro e decido.
+
+| Arquivo | O que tem |
+|---|---|
+| [configuracao.md](configuracao.md) | Onde o agente roda, o que ele acessa e como o resultado dele é conferido |
+| [prompts.md](prompts.md) | Os pedidos que guiaram o trabalho e se repetiram em todas as etapas |
+| Este arquivo | O registro, dia a dia: o que a IA propôs, o que eu fiz e o resultado |
 
 ## 15/12/2026 · Leitura das bases
 
