@@ -22,7 +22,9 @@ Só entra no modelo o que já existia nessa hora.
 
 ## Situação
 
-Roda de ponta a ponta: treino, previsão do dia e painel, com `docker compose up`.
+**Painel no ar:** https://enefit.simia.digital (só leitura, com os dados públicos da Enefit).
+
+Roda num servidor, com Docker. Em outra máquina, `docker compose up` treina na primeira vez e abre o mesmo painel.
 
 **Modelo em uso:** a média de um LightGBM com uma rede neural GRU (3 cópias, com sementes diferentes), um conjunto para a
 produção e outro para o consumo. O LightGBM sozinho treina em 1 minuto; o conjunto, em 43. A previsão sai uma vez por dia e
@@ -144,3 +146,5 @@ O serviço também roda direto, com `PYTHONPATH=src`: `python -m enefit.servico 
 - O cadastro de clientes chega com 2 dias de atraso. Quando entram muitos clientes de uma vez, o modelo erra até aprender.
 - As seis rodadas vão de dezembro a maio. Sem a mesma época do ano no treino, o erro sobe 3%.
 - O treino completo leva 43 minutos num computador de 4 núcleos, sem placa de vídeo.
+- No servidor, testei no Docker a montagem da imagem, a previsão de um dia e o painel. O modelo foi treinado na máquina de
+  desenvolvimento e copiado para lá; o treino dentro do Docker ainda não foi medido.

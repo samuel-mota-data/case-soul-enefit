@@ -1089,6 +1089,25 @@ menos, "os dois" é o teto mais justo. Na vida real é impossível: às 11h da v
 
 Teste: `scripts/investigacoes/previsao_do_tempo_perfeita.py`.
 
+## 19/12/2026 · O painel sai da minha máquina
+
+- **O que fiz:** montei a imagem Docker num servidor de 2 núcleos e 8 GB, que tem outros sites. O painel ficou limitado a 1
+  núcleo e 3 GB, e atende em https://enefit.simia.digital.
+- **Decisão:** não treinar no servidor. Levei o modelo já treinado (4 MB) e as duas tabelas prontas (100 MB), para não
+  disputar o processador com os outros sites.
+
+| Medido no servidor, no Docker | |
+|---|---|
+| Tamanho da imagem | 2,1 GB |
+| Previsão do ano inteiro, ao abrir o painel | 71 s |
+| Memória do painel em uso | 1,3 GB |
+| Previsão de um dia em arquivo (`prever 2023-05-10`) | 77 s |
+
+- **Erro que apareceu no caminho:** troquei o nome de uma coluna no código, e a previsão do dia parou. As tabelas guardadas no
+  disco ainda tinham o nome antigo. Os 55 testes passavam, porque nenhum lê essas tabelas guardadas.
+- **O que aprendi:** teste que passa não substitui rodar o comando que o usuário roda.
+- **Limite:** o treino dentro do Docker ainda não foi medido.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

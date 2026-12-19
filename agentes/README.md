@@ -109,3 +109,12 @@ reagindo, e ela não escreveu isso. Só apareceu com a minha pergunta sobre o ou
 
 **Outro erro da IA, pego por ela antes de entregar:** a primeira versão dizia que separar os jeitos de consumir baixava o erro. Ao sortear
 as semanas, o ganho de 1,2% pode ser sorte. O texto foi corrigido.
+
+## 19/12/2026 · Fora da máquina
+
+| Assunto | A IA propôs | O que eu fiz | Resultado |
+|---|---|---|---|
+| Onde rodar | Docker na máquina de quem avalia, ou um servidor | Escolhi o servidor, para não depender do meu computador ligado | Painel em https://enefit.simia.digital |
+| Treinar no servidor | Levar o modelo pronto, porque o servidor tem outros sites | Aceitei | O painel abre em 71 s, com 1 núcleo |
+
+**Erro da IA:** trocou o nome de uma coluna e quebrou a previsão do dia. Os testes não pegaram; ela achou ao rodar o comando.
