@@ -20,7 +20,7 @@ MESES = pd.period_range("2021-12", "2022-05", freq="M")
 
 
 def erro(d, previsto):
-    return (previsto - d.target).abs()[d.regua.notna()].mean()
+    return (previsto - d.target).abs()[d.linha_base.notna()].mean()
 
 
 def main():

@@ -23,7 +23,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores, previsao, rede  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, linha_base  # noqa: E402
 from enefit.montar import PROCESSADOS  # noqa: E402
 from enefit.passado import TEMPO, colunas_do_passado  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
@@ -42,7 +42,7 @@ def prever_mudanca(treino, teste, colunas, escala, **opcoes):
     dados = lgb.Dataset(arvores._entrada(treino, colunas), (treino.target - antes(treino)) / treino[escala], weight=treino[escala])
     modelo = lgb.train(arvores.PADRAO | opcoes, dados, num_boost_round=n)
     mudanca = pd.Series(modelo.predict(arvores._entrada(teste, colunas)), index=teste.index) * teste[escala]
-    return (antes(teste).fillna(teste.regua).fillna(0) + mudanca).clip(lower=0)
+    return (antes(teste).fillna(teste.linha_base).fillna(0) + mudanca).clip(lower=0)
 
 
 def degraus(treino, teste, modulo, escala, novas, redes=1):
@@ -76,35 +76,35 @@ def main(provas):
         for lado, (modulo, escala) in previsao.MODELOS.items():
             d = tabelas[lado]
             p = pd.concat([degraus(d[a], d[b], modulo, escala, novas[lado], redes) for a, b in cortes(d)])
-            partes.append(pd.concat([d.loc[p.index, ["lado", "datetime", "prediction_unit_id", "is_business", "target", "regua"]], p], axis=1))
+            partes.append(pd.concat([d.loc[p.index, ["lado", "datetime", "prediction_unit_id", "is_business", "target", "linha_base"]], p], axis=1))
         t = pd.concat(partes, ignore_index=True)
         t.to_parquet(PROCESSADOS / f"ideias_{prova}.parquet")
         return t
 
     def mostrar(titulo, t):
-        colunas = ["regua", *[c for c in t if c[0].isdigit() or c.startswith(("só", "nossas"))]]
+        colunas = ["linha_base", *[c for c in t if c[0].isdigit() or c.startswith(("só", "nossas"))]]
         e = erros(t[colunas], t.target)
         print(f"\n{titulo}\n" + pd.concat([e.groupby(t.lado.map(nomes)).mean().T, e.mean().rename("juntos")], axis=1).round(2).to_string(), flush=True)
 
     meses = pd.period_range("2021-12", "2022-05", freq="M")
     if "escolha" in provas:
         t = rodar("escolha", lambda d: [(d.datetime < m.start_time, d.datetime.dt.to_period("M") == m) for m in meses], redes=1)
-        mostrar("escolha", t[t.regua.notna()])
+        mostrar("escolha", t[t.linha_base.notna()])
     if "teste" in provas:
         t = rodar("teste", lambda d: [(d.datetime < INICIO_DO_TESTE, d.datetime >= INICIO_DO_TESTE)], redes=3)
-        mostrar("ano de teste", t[t.regua.notna()])
+        mostrar("ano de teste", t[t.linha_base.notna()])
     if "500_dias" not in provas:
         return
 
     t = rodar("500_dias", lambda d: [(d.data_block_id < 500, d.data_block_id >= 500)], redes=3)
     # Todas as linhas entram, como na conta dele. Onde falta ingrediente vale a linha de base; sem passado nenhum, zero.
     tudo = tirar_horas_vazias(ler("consumo"))
-    tudo["regua"] = regua(tudo).fillna(0)
+    tudo["linha_base"] = linha_base(tudo).fillna(0)
     chave = ["prediction_unit_id", "is_consumption", "datetime"]
-    t = t.rename(columns={"lado": "is_consumption"}).drop(columns=["target", "regua", "is_business"])
-    t = tudo[tudo.data_block_id >= 500][[*chave, "is_business", "target", "regua"]].merge(t, on=chave, how="left", validate="one_to_one")
+    t = t.rename(columns={"lado": "is_consumption"}).drop(columns=["target", "linha_base", "is_business"])
+    t = tudo[tudo.data_block_id >= 500][[*chave, "is_business", "target", "linha_base"]].merge(t, on=chave, how="left", validate="one_to_one")
     for c in t.columns[len(chave) + 3:]:
-        t[c] = t[c].fillna(t.regua)
+        t[c] = t[c].fillna(t.linha_base)
     mostrar("500 dias, todas as linhas", t.rename(columns={"is_consumption": "lado"}))
     print("1º lugar, na mesma prova:", PRIMEIRO_LUGAR)
 

@@ -7,7 +7,7 @@ para baixo. Escolhido na validação, antes de olhar o ano de teste: scripts/inv
 import pandas as pd
 
 from enefit import arvores, consumo, producao, rede
-from enefit.linha_de_base import regua
+from enefit.linha_de_base import linha_base
 
 MODELOS = {0: (producao, "installed_capacity"), 1: (consumo, consumo.ESCALA)}
 REDES = 3  # cada rede começa de pesos sorteados; a média de três tira a sorte do sorteio
@@ -35,7 +35,7 @@ def carregar() -> dict[int, pd.DataFrame]:
     tabelas = {}
     for lado, (modulo, _) in MODELOS.items():
         d = modulo.carregar()
-        tabelas[lado] = d.assign(regua=regua(d), lado=lado)
+        tabelas[lado] = d.assign(linha_base=linha_base(d), lado=lado)
     return tabelas
 
 
@@ -45,7 +45,7 @@ def treinar(tabelas: dict[int, pd.DataFrame], ate: str, redes: int = REDES) -> d
             for lado, (modulo, escala) in MODELOS.items()}
 
 
-COLUNAS_DE_SAIDA = ["lado", "datetime", "prediction_unit_id", "county", "is_business", "product_type", "target", "regua"]
+COLUNAS_DE_SAIDA = ["lado", "datetime", "prediction_unit_id", "county", "is_business", "product_type", "target", "linha_base"]
 
 
 def prever(modelos: dict[int, Conjunto], tabelas: dict[int, pd.DataFrame], inicio: str, fim: str) -> pd.DataFrame:

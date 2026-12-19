@@ -10,7 +10,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RAIZ / "src"), str(Path(__file__).resolve().parent)]
 from enefit import consumo  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, copiar, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, copiar, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from grupos_no_consumo import UNIDADE, jeito_de_consumir  # noqa: E402
 
 
@@ -20,7 +20,7 @@ def main():
     d["mes"] = d.datetime.dt.to_period("M").astype(str)
     previsto = pd.DataFrame({
         "média do mês": consumo.nivel_recente(d, 28), "média da semana": d.nivel_7d, "copiar 2 dias": copiar(d, 2), "copiar 7 dias": copiar(d, 7),
-        "linha de base (último dia parecido)": regua(d), "média dos 3 últimos parecidos": consumo.mesma_hora(d, 3),
+        "linha de base (último dia parecido)": linha_base(d), "média dos 3 últimos parecidos": consumo.mesma_hora(d, 3),
     })
 
     def curva_media(por):

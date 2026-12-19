@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import ATRASO_MINIMO, INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import ATRASO_MINIMO, INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.montar import montar  # noqa: E402
 from enefit.producao import NEVE, SOL, ingredientes, rendimento_recente  # noqa: E402
 
@@ -63,7 +63,7 @@ def prever(treino, teste, extra=None):
 
 def main():
     d = montar(0)
-    d["regua"], d["ym"] = regua(d), d.datetime.dt.to_period("M").astype(str)
+    d["linha_base"], d["ym"] = linha_base(d), d.datetime.dt.to_period("M").astype(str)
     d = d.dropna(subset=[SOL, NEVE, "installed_capacity"]).reset_index(drop=True)
     energia = d[SOL] * d.installed_capacity
     memorias = {f"rendimento {n} dias": energia * rendimento_recente(d, n) for n in DIAS}
@@ -71,7 +71,7 @@ def main():
     memorias |= {f"peso recente, meia-vida {n}": energia * com_peso_recente(d, n) for n in (1, 3, 5, 7, 14)}
     memorias |= {f"7 dias, {n} dias mais velha": energia * envelhecida(d, rendimento_recente(d, 7), n) for n in (7, 14, 28)}
     d = d[memorias["rendimento 1 dias"].notna()]  # os primeiros dias da base não têm passado nenhum
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = ["2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05"]
 
     def medir(previsto):
@@ -81,7 +81,7 @@ def main():
     def avaliar(extra=None):
         return *medir(pd.concat([prever(escolha[escolha.ym < m], escolha[escolha.ym == m], extra) for m in meses])), *medir(prever(escolha, teste, extra))
 
-    linhas = {"linha de base": (*medir(escolha.regua[escolha.ym.isin(meses)]), *medir(teste.regua)), "modelo atual": avaliar()}
+    linhas = {"linha de base": (*medir(escolha.linha_base[escolha.ym.isin(meses)]), *medir(teste.linha_base)), "modelo atual": avaliar()}
     for nome, memoria in memorias.items():
         linhas[nome] = avaliar(memoria)
     print(pd.DataFrame(linhas, index=["ESCOLHA dez-mai", "ESCOLHA dez-fev", "TESTE ano", "TESTE dez-fev"]).T.round(2).to_string())

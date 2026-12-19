@@ -6,11 +6,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, copiar, regua, ultimo_do_mesmo_tipo  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, copiar, linha_base, ultimo_do_mesmo_tipo  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
 
 INICIO_DAS_PROVAS = pd.Timestamp("2021-12-01")
-PREVISOES = {"2_dias": lambda d: copiar(d, 2), "7_dias": lambda d: copiar(d, 7), "mesmo_tipo": ultimo_do_mesmo_tipo, "regua": regua}
+PREVISOES = {"2_dias": lambda d: copiar(d, 2), "7_dias": lambda d: copiar(d, 7), "mesmo_tipo": ultimo_do_mesmo_tipo, "linha_base": linha_base}
 
 
 def erros(d):

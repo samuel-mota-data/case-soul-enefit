@@ -52,11 +52,11 @@ def main():
                   "ano de teste": [(d.datetime < INICIO_DO_TESTE, d.datetime >= INICIO_DO_TESTE)]}
         for prova, cortes in provas.items():
             p = pd.concat([pd.DataFrame({
-                "regua": d[b].regua,
+                "linha_base": d[b].linha_base,
                 "regressao": regressao(d[a], d[b], modulo.COLUNAS, escala),
                 "lightgbm": arvores.prever(arvores.treinar(d[a], modulo.COLUNAS, escala), d[b], escala),
             }) for a, b in cortes])
-            e = p.sub(d.loc[p.index, "target"], axis=0).abs()[p.regua.notna()]
+            e = p.sub(d.loc[p.index, "target"], axis=0).abs()[p.linha_base.notna()]
             guardar.append(e.assign(prova=prova, lado=["produção", "consumo"][lado]))
     e = pd.concat(guardar)
     print(e.groupby(["prova", "lado"]).mean().round(2).to_string())

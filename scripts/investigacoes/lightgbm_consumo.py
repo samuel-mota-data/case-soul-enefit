@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores  # noqa: E402
 from enefit.consumo import mesma_hora, nivel_recente  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.montar import montar  # noqa: E402
 from enefit.producao import SOL  # noqa: E402
 from enefit.tratar import precos_no_horario_da_estonia  # noqa: E402
@@ -28,7 +28,7 @@ MUDANCA = ["mudou_frio", "mudou_sol"]
 
 def tabela():
     d = montar(1).dropna(subset=[SOL, "installed_capacity"])
-    d["regua"], d["mes_ano"] = regua(d), d.datetime.dt.to_period("M").astype(str)
+    d["linha_base"], d["mes_ano"] = linha_base(d), d.datetime.dt.to_period("M").astype(str)
     d["kw_por_ponto"] = d.installed_capacity / d.eic_count
     for dias in (3, 7, 14, 28):
         d[f"nivel_{dias}d"] = nivel_recente(d, dias)
@@ -47,7 +47,7 @@ def tabela():
 
 def main():
     d = tabela()
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = [m for m in sorted(escolha.mes_ano.unique()) if m >= "2021-12"]
 
     def um_modelo(colunas, escala, **opcoes):
@@ -63,7 +63,7 @@ def main():
         return prever
 
     testes = {
-        "linha de base": lambda a, b: b.regua.dropna(),
+        "linha de base": lambda a, b: b.linha_base.dropna(),
         "média de 3 dias do mesmo tipo": lambda a, b: b.mesma_hora,
         "frio, sol e descanso, por ponto": um_modelo(CAUSAS, "eic_count"),
         "idem, pelo nível de 14 dias": um_modelo(CAUSAS, "nivel_14d"),

@@ -20,7 +20,7 @@ def main():
     tabelas, sorteio = previsao.carregar(), np.random.default_rng(0)
     for lado, (modulo, escala) in previsao.MODELOS.items():
         d = tabelas[lado].assign(dia_semana=lambda x: x.datetime.dt.dayofweek)
-        mes, vale = d.datetime.dt.to_period("M"), d.regua.notna() & (d[escala] > 0)
+        mes, vale = d.datetime.dt.to_period("M"), d.linha_base.notna() & (d[escala] > 0)
         rodadas = [(d[(mes < m) & (d[escala] > 0)], d[(mes == m) & vale]) for m in MESES]
 
         def medir(colunas, importancia=False):

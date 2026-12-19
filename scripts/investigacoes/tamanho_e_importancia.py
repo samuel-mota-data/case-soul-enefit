@@ -13,7 +13,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, linha_base  # noqa: E402
 from enefit.producao import COLUNAS, SOL, carregar  # noqa: E402
 
 # Colunas que contam a mesma coisa são embaralhadas juntas, senão uma cobre a falta da outra.
@@ -27,7 +27,7 @@ GRUPOS = {
 def main():
     d = carregar()
     d["mes_ano"] = d.datetime.dt.to_period("M").astype(str)
-    d["comparavel"] = regua(d).notna()  # mede só onde a linha de base também responde
+    d["comparavel"] = linha_base(d).notna()  # mede só onde a linha de base também responde
     d = d[d.datetime < INICIO_DO_TESTE]
     meses = [m for m in sorted(d.mes_ano.unique()) if m >= "2021-12"]
 

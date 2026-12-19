@@ -72,10 +72,10 @@ def main():
         mes, dia = d.datetime.dt.to_period("M"), (d.datetime.dt.normalize() - pd.Timestamp("2021-09-01")).dt.days
         colunas = [*TEMPO, *CADASTRO, *CALENDARIO, *PASSADO[lado]]
         d[TEMPO] = d[TEMPO].fillna(0)
-        vale = d.regua.notna() & (d[escala] > 0)
+        vale = d.linha_base.notna() & (d[escala] > 0)
         print(f"\n{['produção', 'consumo'][lado]}: {len(colunas)} colunas, 1 em cada {um_em_cada} dias de treino", flush=True)
         alvo = mes.isin(MESES) & vale
-        print(f"{'linha de base':24s} {(d.regua - d.target).abs()[alvo].mean():6.2f}", flush=True)
+        print(f"{'linha de base':24s} {(d.linha_base - d.target).abs()[alvo].mean():6.2f}", flush=True)
         for nome, f in FAMILIAS.items():
             inicio, erros = time.time(), []
             for m in MESES:

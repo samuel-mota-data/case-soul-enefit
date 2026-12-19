@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.producao import NEVE, SOL, carregar, ingredientes  # noqa: E402
 
 VISOES = {"luz": ["luz"], "luz e frio": ["luz", "frio"], "luz, frio e neve": ["luz", "frio", "neve"]}
@@ -58,7 +58,7 @@ class Grupos:
 
 def tabela():
     d = carregar()
-    d["regua"] = regua(d)
+    d["linha_base"] = linha_base(d)
     d["dia"], d["ym"] = d.datetime.dt.normalize(), d.datetime.dt.to_period("M").astype(str)
     dias = d.groupby(["county", "dia"], as_index=False).agg(frio=("temperature", "mean"), neve=(NEVE, "first"), luz=("luz", "first"), ym=("ym", "first"))
     dias["neve"] = np.log1p(dias.neve)
@@ -93,7 +93,7 @@ def prever(treino, teste, dias, colunas=None, k=1, forma="pesos"):
 
 def main():
     d, dias = tabela()
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses, meses_teste = [m for m in sorted(escolha.ym.unique()) if m >= "2021-12"], sorted(teste.ym.unique())
 
     def erro(previsto):
@@ -104,7 +104,7 @@ def main():
                 erro(prever(escolha, teste, dias, **opcoes)),
                 erro(pd.concat([prever(d[d.ym < m], teste[teste.ym == m], dias, **opcoes) for m in meses_teste])))
 
-    print(f"linha de base: escolha {erro(escolha.regua[escolha.ym >= '2021-12'].dropna()):.2f} | teste {erro(teste.regua):.2f}")
+    print(f"linha de base: escolha {erro(escolha.linha_base[escolha.ym >= '2021-12'].dropna()):.2f} | teste {erro(teste.linha_base):.2f}")
     print(f"{'':38s} escolha | teste, treino fixo | teste, retreina todo mês")
     print(f"{'modelo atual':38s}", " | ".join(f"{v:.2f}" for v in avaliar()), flush=True)
     for nome, colunas in VISOES.items():

@@ -62,17 +62,17 @@ def main():
         colunas_dos_dois = [*modulo.COLUNAS, *[c + "_que_fez" for c in extra]]
         treino = d.datetime < INICIO_DO_TESTE
         teste = (d.datetime >= INICIO_DO_TESTE) & (d.datetime < FIM)
-        p = d.loc[teste, ["lado", "datetime", "prediction_unit_id", "is_business", "target", "regua", SOL]].copy()
+        p = d.loc[teste, ["lado", "datetime", "prediction_unit_id", "is_business", "target", "linha_base", SOL]].copy()
         p["sol_que_fez"] = e.loc[teste, SOL]
         p["previsao"] = arvores.prever(arvores.treinar(d[treino], modulo.COLUNAS, escala), d[teste], escala)
         p["tempo_que_fez"] = arvores.prever(arvores.treinar(e[treino], modulo.COLUNAS, escala), e[teste], escala)
         p["os_dois"] = arvores.prever(arvores.treinar(dois[treino], colunas_dos_dois, escala), dois[teste], escala)
         partes.append(p)
         print(f"{['produção', 'consumo'][lado]} pronta", flush=True)
-    p = pd.concat(partes).dropna(subset=["target", "regua"])
+    p = pd.concat(partes).dropna(subset=["target", "linha_base"])
     p = p[p.groupby(["datetime", "prediction_unit_id"]).lado.transform("size") == 2]  # mesmas horas nos dois lados
 
-    modelos = ["regua", "previsao", "tempo_que_fez", "os_dois"]
+    modelos = ["linha_base", "previsao", "tempo_que_fez", "os_dois"]
     erro = p[modelos].sub(p.target, axis=0).abs()
     lado = p.lado.map({0: "produção", 1: "consumo"})
     quem = p.is_business.map({0: "casas", 1: "empresas"})

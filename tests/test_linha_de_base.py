@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from enefit.linha_de_base import ATRASO_MINIMO, DIAS_ATE_O_MESMO_TIPO, copiar, regua, ultimo_do_mesmo_tipo
+from enefit.linha_de_base import ATRASO_MINIMO, DIAS_ATE_O_MESMO_TIPO, copiar, linha_base, ultimo_do_mesmo_tipo
 
 
 @pytest.fixture
@@ -50,4 +50,4 @@ def test_na_segunda_cada_um_copia_do_seu_jeito(lado, empresa, copia):
     tudo = pd.concat([pd.DataFrame({"prediction_unit_id": 10 * l + e, "is_consumption": l, "is_business": e, "datetime": horas, "target": horas.day * 1.0})
                       for l in (0, 1) for e in (0, 1)], ignore_index=True)
     alvo = (tudo.datetime == "2022-01-17 14:00") & (tudo.is_consumption == lado) & (tudo.is_business == empresa)
-    assert regua(tudo)[alvo].tolist() == [pytest.approx(sum(copia) / len(copia))]
+    assert linha_base(tudo)[alvo].tolist() == [pytest.approx(sum(copia) / len(copia))]

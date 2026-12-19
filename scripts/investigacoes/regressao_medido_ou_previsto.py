@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.montar import montar, tempo_medido  # noqa: E402
 from enefit.producao import SOL as PREVISTO, prever  # noqa: E402
 
@@ -19,13 +19,13 @@ MEDIDO = "shortwave_radiation"
 
 def main():
     d = montar(0)
-    d["regua"] = regua(d)
+    d["linha_base"] = linha_base(d)
     d = d.merge(tempo_medido()[["county", "datetime", MEDIDO]], on=["county", "datetime"], how="left", validate="many_to_one")
     d = d.dropna(subset=[PREVISTO, MEDIDO, "installed_capacity", "target"])
-    treino, teste = d[d.datetime < INICIO_DO_TESTE], d[d.datetime >= INICIO_DO_TESTE].dropna(subset=["regua"])
+    treino, teste = d[d.datetime < INICIO_DO_TESTE], d[d.datetime >= INICIO_DO_TESTE].dropna(subset=["linha_base"])
     print(f"Ajuste: {len(treino):,} linhas | Teste: {len(teste):,} linhas | valor médio {teste.target.mean():.1f}\n")
     previsoes = {
-        "linha de base": teste.regua,
+        "linha de base": teste.linha_base,
         "aprende com o MEDIDO, prevê com o previsto": prever(treino, teste, MEDIDO, PREVISTO, neve=None, memoria=None),
         "aprende com o PREVISTO, prevê com o previsto": prever(treino, teste, PREVISTO, PREVISTO, neve=None, memoria=None),
         "impossível na vida real: medido nos dois": prever(treino, teste, MEDIDO, MEDIDO, neve=None, memoria=None),

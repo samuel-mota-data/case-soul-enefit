@@ -48,7 +48,7 @@ def main():
             }))
         p = pd.concat(partes)
         p["um ano antes"], p["um ano antes, pelo tamanho"] = um_ano_antes(d, escala)
-        p["linha de base"] = d.regua
+        p["linha de base"] = d.linha_base
         p = p.dropna()
         e = p.sub(d.target[p.index], axis=0).abs()
         nome = ["produção", "consumo"][lado]

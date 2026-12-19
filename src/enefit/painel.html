@@ -58,22 +58,22 @@ function dica(svg,X,H,m,horas,texto){const r=el('line',{y1:m.t,y2:H-m.b,stroke:'
   r.setAttribute('x1',X(h));r.setAttribute('x2',X(h));r.setAttribute('opacity',.6);const t=$('tip');t.innerHTML=texto(q);t.style.display='block';t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'};
  svg.onmouseleave=()=>{r.setAttribute('opacity',0);$('tip').style.display='none'}}
 function saldo(h){const g=$('g1');g.innerHTML='';const W=1200,H=330,m={l:56,r:20,t:14,b:30};
- const vs=h.flatMap(q=>[q.previsto,q.real,q.regua,q.baixo,q.alto]).filter(v=>v!=null);const{X,Y}=eixos(g,W,H,m,Math.min(0,...vs)*1.08,Math.max(0,...vs)*1.08,true);
+ const vs=h.flatMap(q=>[q.previsto,q.real,q.linha_base,q.baixo,q.alto]).filter(v=>v!=null);const{X,Y}=eixos(g,W,H,m,Math.min(0,...vs)*1.08,Math.max(0,...vs)*1.08,true);
  const fx=h.filter(q=>q.baixo!=null);if(fx.length)el('path',{d:fx.map((q,i)=>(i?'L':'M')+X(q.hora)+' '+Y(q.alto)).join('')+fx.slice().reverse().map(q=>'L'+X(q.hora)+' '+Y(q.baixo)).join('')+'Z',fill:'#d8e63b',opacity:.18},g);
- linha(g,h.map(q=>[X(q.hora),q.regua==null?null:Y(q.regua)]),'#8fa3d8',2,'5 5');linha(g,h.map(q=>[X(q.hora),q.real==null?null:Y(q.real)]),'#f3f5fb',2.5);linha(g,h.map(q=>[X(q.hora),Y(q.previsto)]),'#d8e63b',3);
+ linha(g,h.map(q=>[X(q.hora),q.linha_base==null?null:Y(q.linha_base)]),'#8fa3d8',2,'5 5');linha(g,h.map(q=>[X(q.hora),q.real==null?null:Y(q.real)]),'#f3f5fb',2.5);linha(g,h.map(q=>[X(q.hora),Y(q.previsto)]),'#d8e63b',3);
  el('text',{x:W-m.r,y:Y(0)-6,'text-anchor':'end'},g).textContent='compra ↑   vende ↓';
- dica(g,X,H,m,h,q=>`<b>${q.hora}h</b><br>previsão ${f1(q.previsto)} MWh<br>faixa ${f1(q.baixo)} a ${f1(q.alto)}<br>aconteceu ${f1(q.real)}<br>linha de base ${f1(q.regua)}`)}
+ dica(g,X,H,m,h,q=>`<b>${q.hora}h</b><br>previsão ${f1(q.previsto)} MWh<br>faixa ${f1(q.baixo)} a ${f1(q.alto)}<br>aconteceu ${f1(q.real)}<br>linha de base ${f1(q.linha_base)}`)}
 function lado(id,h,p,r){const g=$(id);g.innerHTML='';const W=580,H=200,m={l:48,r:12,t:10,b:28};const vs=h.flatMap(q=>[q[p],q[r]]).filter(v=>v!=null);
  const{X,Y}=eixos(g,W,H,m,0,Math.max(...vs)*1.1);linha(g,h.map(q=>[X(q.hora),q[r]==null?null:Y(q[r])]),'#f3f5fb',2);linha(g,h.map(q=>[X(q.hora),Y(q[p])]),'#d8e63b',2.5);
  dica(g,X,H,m,h,q=>`<b>${q.hora}h</b><br>previsão ${f1(q[p])} MWh<br>aconteceu ${f1(q[r])}`)}
-function ano(){const g=$('g4');g.innerHTML='';const W=1200,H=170,m={l:48,r:10,t:8,b:26},n=DIAS.length,mx=Math.max(...DIAS.map(d=>Math.max(d.modelo,d.regua)));
+function ano(){const g=$('g4');g.innerHTML='';const W=1200,H=170,m={l:48,r:10,t:8,b:26},n=DIAS.length,mx=Math.max(...DIAS.map(d=>Math.max(d.modelo,d.linha_base)));
  const Y=escala(0,mx,H-m.b,m.t),bw=(W-m.l-m.r)/n;[0,mx/2,mx].forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#2b468a'},g);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},g).textContent=Math.round(v)});
  DIAS.forEach((d,i)=>{const x=m.l+i*bw,s=d.dia===atual;el('rect',{x:x+.3,y:Y(d.modelo),width:Math.max(1,bw-.6),height:H-m.b-Y(d.modelo),fill:s?'#f3f5fb':'#d8e63b',rx:1},g).onclick=()=>abrir(d.dia);
   if(d.dia.endsWith('-01'))el('text',{x,y:H-8},g).textContent=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+d.dia.slice(5,7)-1]});
- linha(g,DIAS.map((d,i)=>[m.l+(i+.5)*bw,Y(d.regua)]),'#8fa3d8',1.5)}
+ linha(g,DIAS.map((d,i)=>[m.l+(i+.5)*bw,Y(d.linha_base)]),'#8fa3d8',1.5)}
 async function abrir(d){const r=await fetch('/api/dia?d='+d);if(!r.ok)return;const j=await r.json();atual=d;$('dia').value=d;
- const ganho=j.erro_regua?Math.round((1-j.erro_modelo/j.erro_regua)*100):null;
- $('k1').textContent=f1(j.erro_modelo)+' MWh';$('k1s').innerHTML=`por hora · linha de base ${f1(j.erro_regua)}`+(ganho==null?'':` · <span class="${ganho>=0?'bom':'ruim'}">${ganho>=0?ganho+'% menos':(-ganho)+'% mais'}</span>`);
+ const ganho=j.erro_linha_base?Math.round((1-j.erro_modelo/j.erro_linha_base)*100):null;
+ $('k1').textContent=f1(j.erro_modelo)+' MWh';$('k1s').innerHTML=`por hora · linha de base ${f1(j.erro_linha_base)}`+(ganho==null?'':` · <span class="${ganho>=0?'bom':'ruim'}">${ganho>=0?ganho+'% menos':(-ganho)+'% mais'}</span>`);
  $('k2').textContent=j.horas_vendendo_previstas+' previstas';$('k2s').textContent=j.horas_vendendo_reais+' aconteceram';
  $('k3').textContent=j.faixa_acertou==null?'–':j.faixa_acertou+'% das horas';$('k3s').textContent='meta: '+j.confianca+'% das horas dentro da faixa';
  $('k4').innerHTML=j.alarme?'<span class="ruim">atenção</span>':'<span class="bom">normal</span>';$('k4s').textContent=j.alarme?'a linha de base ganhou na última semana conhecida':'o modelo ganha da linha de base na última semana conhecida';

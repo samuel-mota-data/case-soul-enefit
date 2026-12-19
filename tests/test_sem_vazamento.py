@@ -4,7 +4,7 @@ import pytest
 
 from enefit.consumo import mesma_hora, nivel_recente
 from enefit.ler import BRUTOS, ler
-from enefit.linha_de_base import regua
+from enefit.linha_de_base import linha_base
 from enefit.passado import colunas_do_passado
 from enefit.producao import DIAS_DE_MEMORIA, carregar, rendimento_recente
 
@@ -19,8 +19,8 @@ def producao():
 
 
 @pytest.mark.parametrize("dia", pd.to_datetime(["2021-12-15", "2022-06-20", "2022-11-07", "2023-03-31"]))
-@pytest.mark.parametrize("conta", [lambda d: rendimento_recente(d, DIAS_DE_MEMORIA), regua, lambda d: mesma_hora(d, 3), lambda d: nivel_recente(d, 7)],
-                         ids=["memoria", "regua", "mesma_hora", "nivel"])
+@pytest.mark.parametrize("conta", [lambda d: rendimento_recente(d, DIAS_DE_MEMORIA), linha_base, lambda d: mesma_hora(d, 3), lambda d: nivel_recente(d, 7)],
+                         ids=["memoria", "linha_base", "mesma_hora", "nivel"])
 def test_estragar_a_vespera_nao_muda_a_previsao(producao, dia, conta):
     previsto = producao.dia == dia
     certo = conta(producao)[previsto]

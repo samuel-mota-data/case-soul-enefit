@@ -69,18 +69,18 @@ class Ano:
         self.p = previsao.prever(guardado["modelos"], tabelas(), self.ate, FIM)
         self.segundos = time.time() - inicio
         sinal = np.where(self.p.lado == 1, 1, -1) / 1000  # MWh; consumo soma, produção desconta
-        s = self.p[["target", "regua", "previsto"]].mul(sinal, axis=0).groupby(self.p.datetime).sum(min_count=1)
+        s = self.p[["target", "linha_base", "previsto"]].mul(sinal, axis=0).groupby(self.p.datetime).sum(min_count=1)
         self.saldo = s.assign(largura=largura_da_faixa(s.target, s.previsto))
         lados = self.p.pivot_table(index="datetime", columns="lado", values=["target", "previsto"], aggfunc="sum") / 1000
         self.lados = lados
-        erro = pd.DataFrame({"modelo": (s.previsto - s.target).abs(), "regua": (s.regua - s.target).abs()})
+        erro = pd.DataFrame({"modelo": (s.previsto - s.target).abs(), "linha_base": (s.linha_base - s.target).abs()})
         self.por_dia = erro.groupby(erro.index.normalize()).mean()
         # alarme: o real chega 2 dias depois; o que se sabe no dia D é a média dos 7 dias até D-2
         semana = self.por_dia.rolling(7).mean().shift(ATRASO_MINIMO)
-        self.alarme = semana.modelo > semana.regua
+        self.alarme = semana.modelo > semana.linha_base
 
     def dias(self) -> list[dict]:
-        return [{"dia": str(d.date()), "modelo": round(r.modelo, 2), "regua": round(r.regua, 2)} for d, r in self.por_dia.iterrows()]
+        return [{"dia": str(d.date()), "modelo": round(r.modelo, 2), "linha_base": round(r.linha_base, 2)} for d, r in self.por_dia.iterrows()]
 
     def dia(self, dia: str) -> dict:
         d = pd.Timestamp(dia)
@@ -93,12 +93,12 @@ class Ano:
         return {
             "dia": dia,
             "horas": [{
-                "hora": t.hour, "previsto": n(r.previsto), "real": n(r.target), "regua": n(r.regua),
+                "hora": t.hour, "previsto": n(r.previsto), "real": n(r.target), "linha_base": n(r.linha_base),
                 "baixo": n(r.previsto - r.largura), "alto": n(r.previsto + r.largura),
                 "consumo_previsto": n(l.loc[t, ("previsto", 1)]), "consumo_real": n(l.loc[t, ("target", 1)]),
                 "producao_previsto": n(l.loc[t, ("previsto", 0)]), "producao_real": n(l.loc[t, ("target", 0)]),
             } for t, r in s.iterrows()],
-            "erro_modelo": n(self.por_dia.modelo.get(d)), "erro_regua": n(self.por_dia.regua.get(d)),
+            "erro_modelo": n(self.por_dia.modelo.get(d)), "erro_linha_base": n(self.por_dia.linha_base.get(d)),
             "horas_vendendo_previstas": int((s.previsto < 0).sum()), "horas_vendendo_reais": int((s.target < 0).sum()),
             "faixa_acertou": None if dentro.empty else round(float(dentro.mean()) * 100),
             "confianca": round(CONFIANCA * 100), "alarme": bool(self.alarme.get(d, False)),
@@ -115,7 +115,7 @@ def prever(dia: str) -> None:
     unidades.round(2).to_csv(SAIDAS / f"previsao_{dia}_unidades.csv", index=False)
     resumo = pd.DataFrame(ano.dia(dia)["horas"])
     resumo.to_csv(SAIDAS / f"previsao_{dia}_saldo.csv", index=False)
-    print(resumo[["hora", "previsto", "baixo", "alto", "real", "regua"]].to_string(index=False))
+    print(resumo[["hora", "previsto", "baixo", "alto", "real", "linha_base"]].to_string(index=False))
     print(f"\nArquivos em {SAIDAS.relative_to(RAIZ)}. Previsão do ano feita em {ano.segundos:.0f} s.")
 
 

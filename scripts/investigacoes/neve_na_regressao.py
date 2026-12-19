@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.montar import montar, neve_acumulada, tempo_medido  # noqa: E402
 from enefit.producao import SOL, prever  # noqa: E402
 
@@ -29,7 +29,7 @@ def prever_com(treino, teste, neve=None):
 
 def carregar():
     d = montar(0)
-    d["regua"] = regua(d)
+    d["linha_base"] = linha_base(d)
     d["dia"], d["ym"] = d.datetime.dt.normalize(), d.datetime.dt.to_period("M").astype(str)
     d = d.dropna(subset=[SOL, "installed_capacity"]).reset_index(drop=True)
     medido = tempo_medido()
@@ -39,7 +39,7 @@ def carregar():
 
 def main():
     d, cm = carregar()
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = ["2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05"]
     inverno = ["11", "12", "01", "02", "03"]
 
@@ -51,7 +51,7 @@ def main():
         no_inverno = d.ym[erro.index].str[-2:].isin(inverno)
         return erro.mean(), erro[no_inverno].mean()
 
-    linhas = {"linha de base": (*resumo((escolha.target - escolha.regua).abs()[escolha.ym.isin(meses)].dropna()), *resumo((teste.target - teste.regua).abs())),
+    linhas = {"linha de base": (*resumo((escolha.target - escolha.linha_base).abs()[escolha.ym.isin(meses)].dropna()), *resumo((teste.target - teste.linha_base).abs())),
               "sem neve": (*resumo(mes_a_mes()), *resumo((teste.target - prever_com(escolha, teste)).abs()))}
     for forma, f in FORMAS.items():
         for h in JANELAS:

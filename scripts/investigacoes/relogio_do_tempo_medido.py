@@ -16,7 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit import arvores, montar, producao  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.tratar import UNKNOWN  # noqa: E402
 
 MEDIDO = "shortwave_radiation"
@@ -72,11 +72,11 @@ def muda_a_neve():
 
 def muda_a_regressao():
     d = montar.montar(0)
-    d["regua"] = regua(d)
+    d["linha_base"] = linha_base(d)
     for nome, tempo in {"como veio": tempo_original, "corrigido": tempo_corrigido}.items():
         x = d.merge(tempo()[["county", "datetime", MEDIDO]], on=["county", "datetime"], how="left", validate="many_to_one")
         x = x.dropna(subset=[producao.SOL, MEDIDO, "installed_capacity"])
-        treino, teste = x[x.datetime < INICIO_DO_TESTE], x[x.datetime >= INICIO_DO_TESTE].dropna(subset=["regua"])
+        treino, teste = x[x.datetime < INICIO_DO_TESTE], x[x.datetime >= INICIO_DO_TESTE].dropna(subset=["linha_base"])
         erros = [(teste.target - producao.prever(treino, teste, MEDIDO, s, neve=None, memoria=None)).abs().mean() for s in (producao.SOL, MEDIDO)]
         print(f"  regressão, relógio {nome}: aprende com o medido {erros[0]:.1f} | medido nos dois {erros[1]:.1f}")
 
@@ -87,11 +87,11 @@ def muda_o_modelo():
     for nome, tempo in {"como veio": tempo_original, "corrigido": tempo_corrigido}.items():
         montar.tempo_medido = tempo
         d = producao.carregar()
-        d["regua"] = regua(d)
+        d["linha_base"] = linha_base(d)
         partes = []
         for mes in pd.period_range("2022-06", "2023-05", freq="M"):
             treino = d[d.datetime < mes.start_time]
-            alvo = d[(d.datetime >= mes.start_time) & (d.datetime < (mes + 1).start_time)].dropna(subset=["regua"])
+            alvo = d[(d.datetime >= mes.start_time) & (d.datetime < (mes + 1).start_time)].dropna(subset=["linha_base"])
             modelo = arvores.treinar(treino, producao.COLUNAS)
             partes.append(alvo.assign(erro=(arvores.prever(modelo, alvo) - alvo.target).abs()))
         previsto[nome] = pd.concat(partes)

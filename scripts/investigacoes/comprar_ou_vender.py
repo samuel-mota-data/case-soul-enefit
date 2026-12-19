@@ -70,12 +70,12 @@ def main():
     print("\n6. Às 11h da véspera, dá para saber o saldo de amanhã? (jun/2022 a mai/2023, todos os clientes somados)")
     p = pd.read_parquet(PROCESSADOS / "previsoes_teste.parquet").dropna()
     sinal = np.where(p.lado == 1, 1, -1) / 1000
-    q = p[["target", "regua", "previsto"]].mul(sinal, axis=0).groupby(p.datetime).sum()
+    q = p[["target", "linha_base", "previsto"]].mul(sinal, axis=0).groupby(p.datetime).sum()
     q["preco"] = preco.reindex(q.index)
     q = q.dropna()
     devolve = q.target < 0
     linhas = {}
-    for nome, coluna in (("linha de base", "regua"), ("modelo", "previsto")):
+    for nome, coluna in (("linha de base", "linha_base"), ("modelo", "previsto")):
         erro = (q[coluna] - q.target).abs()
         aviso = q[coluna] < 0
         linhas[nome] = {
@@ -86,7 +86,7 @@ def main():
             "a mesma conta, sem agosto/2022": (erro * q.preco.abs())[q.index.to_period("M") != "2022-08"].sum() / 1e6,
         }
     print(pd.DataFrame(linhas).round(1).to_string())
-    ganha = ((q.previsto - q.target).abs().groupby(q.index.to_period("M")).mean() < (q.regua - q.target).abs().groupby(q.index.to_period("M")).mean())
+    ganha = ((q.previsto - q.target).abs().groupby(q.index.to_period("M")).mean() < (q.linha_base - q.target).abs().groupby(q.index.to_period("M")).mean())
     print(f"meses em que o modelo ganha: {ganha.sum()} de {len(ganha)}; horas comparadas: {len(q)}")
 
 

@@ -9,7 +9,7 @@ INICIO_DO_TESTE = pd.Timestamp("2022-06-01")  # daqui em diante só se mede, nã
 
 # A linha de base: cada perfil copia os dias que mais se parecem com ele. (is_consumption, is_business): (só dias do mesmo tipo?, quantos dias)
 # Escolhido em scripts/investigacoes/que_dia_copiar.py, só com set/2021 a mai/2022.
-REGUA = {
+POR_PERFIL = {
     (1, 0): (False, 3),  # consumo da casa: ela não fecha na folga, então valem os dias mais perto
     (1, 1): (True, 3),  # consumo da empresa: útil copia útil, folga copia folga
     (0, 0): (False, 7),  # produção da casa: segue o sol, que não sabe que dia é
@@ -65,10 +65,10 @@ def mesma_hora(d: pd.DataFrame, vezes: int, mesmo_tipo: bool = True) -> pd.Serie
     return para_linhas(d, pd.concat(partes).sort_index())
 
 
-def regua(d: pd.DataFrame) -> pd.Series:
-    """A previsão que o modelo tem que bater: cada lado e cada tipo de cliente copia do seu jeito (`REGUA`)."""
+def linha_base(d: pd.DataFrame) -> pd.Series:
+    """A previsão que o modelo tem que bater: cada lado e cada tipo de cliente copia os dias que mais se parecem com ele (`POR_PERFIL`)."""
     previsto = pd.Series(float("nan"), index=d.index)
-    for (lado, empresa), (mesmo_tipo, vezes) in REGUA.items():
+    for (lado, empresa), (mesmo_tipo, vezes) in POR_PERFIL.items():
         parte = d[(d.is_consumption == lado) & (d.is_business == empresa)]
         if len(parte):
             previsto[parte.index] = mesma_hora(parte, vezes, mesmo_tipo)

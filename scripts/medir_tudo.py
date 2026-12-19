@@ -30,8 +30,8 @@ def main():
     p = p.merge(mensal[[*chave, "lightgbm"]].rename(columns={"lightgbm": "lightgbm_mensal"}), on=chave, how="left", validate="one_to_one")
     p.to_parquet(PROCESSADOS / "previsoes_teste.parquet")
 
-    p = p.dropna(subset=["target", "regua"])
-    modelos = ["regua", "lightgbm", "lightgbm_mensal", "gru", "previsto"]
+    p = p.dropna(subset=["target", "linha_base"])
+    modelos = ["linha_base", "lightgbm", "lightgbm_mensal", "gru", "previsto"]
     erro = p[modelos].sub(p.target, axis=0).abs()
     lado = p.lado.map({0: "produção", 1: "consumo"})
     quem = p.is_business.map({0: "residência", 1: "empresa"})

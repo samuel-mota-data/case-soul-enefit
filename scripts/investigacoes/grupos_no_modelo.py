@@ -29,7 +29,7 @@ def comportamento(medido, ate, k=3):
 def main():
     d, _ = tabela()
     d["kw_por_ponto"] = d.installed_capacity / d.eic_count
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = [m for m in sorted(escolha.ym.unique()) if m >= "2021-12"]
     medido = carregar_medido()
     tipos = {m: comportamento(medido, m) for m in [*meses, "2022-06"]}

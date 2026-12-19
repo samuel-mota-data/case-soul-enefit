@@ -71,7 +71,7 @@ def main():
 
     print("\n4. E se a gente tirasse o dia? Valor da energia prevista errado, todos os clientes somados")
     s = saldo()
-    for nome in ("regua", "previsto"):
+    for nome in ("linha_base", "previsto"):
         valor = (s[nome] - s.target).abs() * preco.reindex(s.index)
         por_dia = valor.groupby(valor.index.normalize()).sum().sort_values(ascending=False)
         print(f"   {nome}: ano € {valor.sum() / 1e6:.2f} mi; dia do pico € {por_dia[PICO.normalize()] / 1e3:.0f} mil "

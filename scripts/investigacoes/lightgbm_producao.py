@@ -30,7 +30,7 @@ DEGRAUS = {
 
 def main():
     d, dias = tabela()
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = [m for m in sorted(escolha.ym.unique()) if m >= "2021-12"]
 
     def avaliar(prever):
@@ -40,7 +40,7 @@ def main():
         frio = erros[1][d.ym[erros[1].index].str[-2:].isin(["12", "01", "02"])]
         return f"escolha {erros[0].mean():.2f} | teste {erros[1].mean():.2f} | teste dez-fev {frio.mean():.2f}"
 
-    print(f"{'linha de base':32s}", avaliar(lambda a, b: b.regua.dropna()))
+    print(f"{'linha de base':32s}", avaliar(lambda a, b: b.linha_base.dropna()))
     print(f"{'regressão atual':32s}", avaliar(lambda a, b: prever_regressao(a, b, dias)), flush=True)
     for nome, (colunas, opcoes) in DEGRAUS.items():
         print(f"{nome:32s}", avaliar(lambda a, b: arvores.prever(arvores.treinar(a, colunas, **opcoes), b)), flush=True)

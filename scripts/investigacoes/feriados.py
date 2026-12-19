@@ -11,7 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from enefit.calendario import feriados  # noqa: E402
 from enefit.ler import ler  # noqa: E402
-from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as regua  # noqa: E402
+from enefit.linha_de_base import INICIO_DO_TESTE, ultimo_do_mesmo_tipo as linha_base  # noqa: E402
 from enefit.tratar import tirar_horas_vazias  # noqa: E402
 
 FERIADOS = feriados([2021, 2022, 2023])
@@ -33,7 +33,7 @@ def main():
     print("Média:", r[["no_feriado", "dia_util_igual", "domingo", "queda_%"]].mean().round(0).to_dict(), "\n")
 
     e = d[(d.is_business == 1) & (d.is_consumption == 1)].copy()
-    e["erro"] = (d.target - regua(d)).abs()
+    e["erro"] = (d.target - linha_base(d)).abs()
     e = e[e.datetime >= INICIO_DO_TESTE].dropna()
     util = e.dia.dt.day_of_week < 5
     feriado = e.dia.isin(FERIADOS)

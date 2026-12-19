@@ -20,7 +20,7 @@ MESES = pd.period_range("2021-12", "2022-05", freq="M")
 
 
 def erro(d, previsto):
-    return (previsto - d.target).abs()[d.regua.notna()].mean()
+    return (previsto - d.target).abs()[d.linha_base.notna()].mean()
 
 
 def main():
@@ -40,7 +40,7 @@ def main():
         print(f"\n{nome}, escolha\n" + p.apply(lambda c: erro(d.loc[p.index], c)).round(2).to_string(), flush=True)
 
         treino, teste = d[d.datetime < INICIO_DO_TESTE], d[d.datetime >= INICIO_DO_TESTE]
-        t = teste[["lado", "datetime", "prediction_unit_id", "is_business", "target", "regua"]].assign(arvores=modelos["arvores"](treino, teste))
+        t = teste[["lado", "datetime", "prediction_unit_id", "is_business", "target", "linha_base"]].assign(arvores=modelos["arvores"](treino, teste))
         for s in range(3):
             t[f"gru_{s}"] = rede.Modelo(treino, modulo.COLUNAS, escala, semente=s, **GRU).prever(teste)
         t["rede"] = t[["gru_0", "gru_1", "gru_2"]].mean(axis=1)
@@ -49,7 +49,7 @@ def main():
         guardar.append(t)
     t = pd.concat(guardar, ignore_index=True)
     t.to_parquet(PROCESSADOS / "previsoes_rede.parquet")
-    print("\njuntos, ano de teste\n" + t[["regua", "arvores", "rede", "media"]].apply(lambda c: erro(t, c)).round(2).to_string())
+    print("\njuntos, ano de teste\n" + t[["linha_base", "arvores", "rede", "media"]].apply(lambda c: erro(t, c)).round(2).to_string())
 
 
 if __name__ == "__main__":

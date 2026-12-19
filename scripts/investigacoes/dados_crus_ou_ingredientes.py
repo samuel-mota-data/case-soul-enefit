@@ -37,7 +37,7 @@ def por_kw(colunas):
 def main():
     d, _ = tabela()
     d["dia_da_semana"] = d.datetime.dt.day_of_week
-    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.regua.notna()]
+    escolha, teste = d[d.datetime < INICIO_DO_TESTE], d[(d.datetime >= INICIO_DO_TESTE) & d.linha_base.notna()]
     meses = [m for m in sorted(escolha.ym.unique()) if m >= "2021-12"]
     testes = {
         "tudo cru, produção total": lambda a, b: prever_total(a, b, CRUAS),
