@@ -77,6 +77,13 @@ class Ano:
         semana = self.por_dia.rolling(7).mean().shift(ATRASO_MINIMO)
         self.alarme = semana.modelo > semana.linha_base
 
+    def resumo(self) -> dict:
+        """O erro do ano inteiro por unidade e hora, em kWh: o mesmo número do README."""
+        p = self.p.dropna(subset=["target", "linha_base"])
+        erro = {"modelo": (p.previsto - p.target).abs().mean(), "linha_base": (p.linha_base - p.target).abs().mean()}
+        menos = round(float(1 - erro["modelo"] / erro["linha_base"]) * 100, 1)  # antes de arredondar os erros
+        return {"menos": menos} | {k: round(float(v), 1) for k, v in erro.items()}
+
     def dias(self) -> list[dict]:
         return [{"dia": str(d.date()), "modelo": round(r.modelo, 2), "linha_base": round(r.linha_base, 2)} for d, r in self.por_dia.iterrows()]
 
@@ -128,14 +135,17 @@ def painel(porta: int) -> None:
             self.send_response(codigo)
             self.send_header("Content-Type", tipo)
             self.end_headers()
-            self.wfile.write(corpo)
+            if self.command != "HEAD":
+                self.wfile.write(corpo)
 
         def do_GET(self):
             url = urlparse(self.path)
             try:
                 if url.path == "/":
                     return self._responder(pagina, "text/html; charset=utf-8")
-                if url.path == "/api/dias":
+                if url.path == "/api/ano":
+                    corpo = ano.resumo()
+                elif url.path == "/api/dias":
                     corpo = ano.dias()
                 elif url.path == "/api/dia":
                     corpo = ano.dia(parse_qs(url.query)["d"][0])
@@ -144,6 +154,8 @@ def painel(porta: int) -> None:
                 self._responder(json.dumps(corpo).encode(), "application/json")
             except (KeyError, ValueError):
                 self._responder(b'{"erro": "dia fora do periodo"}', "application/json", 404)
+
+        do_HEAD = do_GET  # quem só confere se o link abre (prévia de e-mail e de mensagem) recebe 200
 
         def log_message(self, *_):
             pass
