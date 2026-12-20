@@ -47,15 +47,16 @@ O modelo em uso ganha da linha de base nos doze meses.
 
 | | Linha de base | Modelo em uso |
 |---|---|---|
-| Erro do saldo, MWh por hora | 5,2 | **2,8** |
+| Erro do saldo, MWh por hora | 5,2 | **2,7** |
 | Horas devolvendo energia que foram avisadas | 77,9% | **88,3%** |
 | Avisos que estavam certos | 80,4% | **93,1%** |
-| Energia prevista errado no ano, ao preço da bolsa na hora | € 7,2 milhões | **€ 4,0 milhões** |
+| Energia prevista errado no ano, ao preço da bolsa na hora | € 7,2 milhões | **€ 3,9 milhões** |
 
 - **Correção de erros seguidos:** o valor real chega com dois dias de atraso. Se a previsão das empresas errou dois dias seguidos para
-  o mesmo lado, a próxima desconta metade desse erro. No ano de teste, o erro do saldo vai de 2,83 para 2,76; na volta das
-  festas de fim de ano, de 4,9 para 3,0.
-- **Faixa de confiança:** promete 80% das horas dentro dela; no ano de teste, entregou 81,1%.
+  o mesmo lado, a próxima desconta metade desse erro. No ano de teste, o erro do saldo vai de 2,83 para 2,76.
+- **Aviso das festas:** de 23 de dezembro a 9 de janeiro, as empresas param e depois voltam. O tamanho foi aprendido no inverno de
+  2021 e usado no de 2022: nesses dias, o erro do saldo cai de 4,1 para 1,9. Com os dois ajustes, o ano fica em 2,70.
+- **Faixa de confiança:** promete 80% das horas dentro dela; no ano de teste, entregou 81,5%.
 - **Alarme:** acende quando, na média dos 7 dias já conhecidos, o modelo erra mais que a linha de base. Acendeu em 12 de
   359 dias, dez deles seguidos, em dezembro. O [diário](DIARIO.md) conta o que aconteceu.
 - **Próxima etapa, já medida:** com umas 90 colunas de passado a mais e um segundo alvo (a mudança em relação a 2 dias
@@ -144,10 +145,8 @@ O serviço também roda direto, com `PYTHONPATH=src`: `python -m enefit.servico 
 - O preço do desbalanço não está na base. Os valores em euros usam o preço da bolsa na hora.
 - Os euros são uma ordem de grandeza (energia prevista errado vezes o preço da bolsa), não a economia real: o custo real
   usa o preço do desbalanço.
-- A faixa de confiança entregou 81,1% no ano de teste, mas varia com o mês: dezembro ficou em 72% e março em 73%.
-- Na volta das festas de fim de ano, o modelo prevê pouco consumo das empresas, porque a memória ainda tem os dias parados. A
-  correção reduz o erro, mas só a partir do quarto dia. Uma memória que pula esses dias já foi testada no LightGBM (27% menos
-  erro de 2 a 15 de janeiro, na média dos dois invernos) e ainda não entrou no modelo em uso.
+- A faixa de confiança entregou 81,5% no ano de teste, mas varia com o mês: março ficou em 73% e dezembro em 76%.
+- O aviso das festas foi aprendido com um inverno e conferido em outro. São só dois: o desconto precisa ser refeito a cada ano.
 - O consumo das empresas concentra o erro: as unidades 5 e 48 fazem um terço do erro do consumo das empresas.
 - O cadastro de clientes chega com 2 dias de atraso. Quando entram muitos clientes de uma vez, o modelo erra até aprender.
 - As seis rodadas vão de dezembro a maio. Sem a mesma época do ano no treino, o erro sobe 3%.

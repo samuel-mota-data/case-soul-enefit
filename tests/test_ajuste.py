@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from enefit.ajuste import correcao, saldo
+from enefit.ajuste import correcao, fator_das_festas, saldo
 
 HORAS = pd.date_range("2022-01-01", periods=24 * 20, freq="h")
 REAL = pd.Series(100.0, index=HORAS)
@@ -49,3 +49,18 @@ def test_o_saldo_corrige_so_pelas_empresas():
     so_empresas = saldo(pd.concat([linhas(1, 1, errado), linhas(1, 0, certo), linhas(0, 1, certo)]))
     assert (so_casas.corrigiu == 0).all()
     assert np.isclose(do_dia(so_empresas.previsto - so_empresas.sem_correcao, "2022-01-08"), 3)
+
+
+def test_o_aviso_das_festas_segue_o_calendario_e_so_vale_depois_do_inverno_em_que_foi_aprendido():
+    dias = pd.to_datetime(["2021-12-24", "2022-12-22", "2022-12-23", "2022-12-31", "2023-01-01", "2023-01-02", "2023-01-09", "2023-01-10"])
+    assert fator_das_festas(dias).tolist() == [1, 1, 0.83, 0.94, 0.94, 1.21, 1.21, 1]
+
+
+def test_nas_festas_vale_o_aviso_e_a_correcao_fica_desligada():
+    horas = pd.date_range("2022-12-15", "2023-01-15 23:00", freq="h")
+    p = pd.DataFrame({"lado": 1, "is_business": 1, "datetime": horas, "target": 100_000.0, "linha_base": 0.0, "previsto": 90_000.0})
+    s = saldo(p)
+    assert np.isclose(do_dia(s.corrigiu, "2022-12-22"), 5)  # dia comum: metade do erro que se repete
+    assert np.isclose(do_dia(s.corrigiu, "2022-12-24"), 90 * (0.83 - 1))  # festa: só o aviso, sem somar a correção
+    assert np.isclose(do_dia(s.corrigiu, "2023-01-05"), 90 * (1.21 - 1))
+    assert np.isclose(do_dia(s.corrigiu, "2023-01-10"), 5)

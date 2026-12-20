@@ -116,8 +116,10 @@ as semanas, o ganho de 1,2% pode ser sorte. O texto foi corrigido.
 |---|---|---|---|
 | Onde rodar | Docker na máquina de quem avalia, ou um servidor | Escolhi o servidor, para não depender do meu computador ligado | Painel em https://enefit.simia.digital |
 | Treinar no servidor | Levar o modelo pronto, porque o servidor tem outros sites | Aceitei | O painel abre em 71 s, com 1 núcleo |
-| Faixa de confiança | Deixou em 77,6%, com as duas saídas escritas como "ainda não testadas" | Não aceitei: se a meta é 80%, é só alargar a faixa até chegar nela | Escolhido nas seis rodadas, 81,1% no ano de teste |
+| Faixa de confiança | Deixou em 77,6%, com as duas saídas escritas como "ainda não testadas" | Não aceitei: se a meta é 80%, é só alargar a faixa até chegar nela | Escolhido nas seis rodadas, 81,5% no ano de teste |
 | Dias seguidos de erro | Mostrava o alarme de dezembro sem explicar | Pedi para estudar o que houve nesses dias antes de apresentar | Em dezembro, a linha de base é que estava melhor que o normal. O erro sério era a volta das festas, em janeiro |
 | Corrigir o erro repetido | Só acendia o alarme | Pedi uma correção: dois dias depois, o erro já é conhecido, e dá para usar outro número até o modelo voltar a acertar | Só nas empresas, pela metade: erro de 4,9 para 3,0 na volta das festas, e de 2,83 para 2,76 no ano |
+| Festas de fim de ano | Corrigir só depois do erro | Perguntei por que não avisar antes: a empresa para nas festas, e a data é conhecida | O desconto de 2021 serviu para 2022: de 23/12 a 9/1, erro de 4,1 para 1,9. Entrou |
+| Trocar pela linha de base | Não tinha testado | Minha hipótese: depois de dois dias de erro, usar a linha de base até o modelo voltar a acertar, sem espiar os dias seguintes | Piora: 4,9 para 5,4 na volta das festas, e 2,83 para 3,08 no ano. Não entrou |
 
 **Erro da IA:** trocou o nome de uma coluna e quebrou a previsão do dia. Os testes não pegaram; ela achou ao rodar o comando.

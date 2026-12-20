@@ -100,7 +100,7 @@ class Ano:
             "horas_vendendo_previstas": int((s.previsto < 0).sum()), "horas_vendendo_reais": int((s.target < 0).sum()),
             "faixa_acertou": None if dentro.empty else round(float(dentro.mean()) * 100),
             "confianca": round(CONFIANCA * 100), "alarme": bool(self.alarme.get(d, False)),
-            "corrigiu": n(s.corrigiu.iloc[0]),
+            "corrigiu": n(s.corrigiu.mean()), "festas": bool(s.festas.any()),
             "treinado_ate": self.ate,
         }
 

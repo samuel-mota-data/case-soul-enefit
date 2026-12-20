@@ -1135,7 +1135,7 @@ Fui ver o que aconteceu nesses dias. Tudo foi escolhido nas seis rodadas; o ano 
 | 2022, nas seis rodadas | 3,93 | 2,94 |
 | 2023, no ano de teste | 3,72 | 2,64 |
 
-- **Decisão:** ainda não entra no que roda, porque pede treinar as redes de novo. É a próxima melhoria do modelo.
+- **Decisão:** não entra no que roda, porque pede treinar as redes de novo. O aviso das festas, mais abaixo, resolve sem isso.
 
 ### Corrigir dois dias depois
 
@@ -1165,13 +1165,69 @@ O valor real chega com dois dias de atraso. Se o erro se repete para o mesmo lad
 | Olhar 45 dias | 77,2% | não medi |
 | Olhar 60 dias | 77,1% | não medi |
 | 30 dias, pedindo 84% (com a correção) | **80,3%** | **81,1%** |
+| O mesmo, com o aviso das festas | não se aplica | **81,5%** |
 
 - **Achado:** olhar mais dias não ajuda. Pedir um pouco mais, sim: o futuro erra um pouco mais que os últimos 30 dias.
 - **Custo:** a faixa fica um pouco mais larga, de 4,5 para 4,7 MWh, em média.
-- **Limite:** nos piores meses, dezembro e março, entrega 72% e 73%. Antes eram 67%.
+- **Limite:** nos piores meses, março e dezembro, entrega 73% e 76%. Antes eram 67%.
 
-Código: `src/enefit/ajuste.py` e `src/enefit/confianca.py`. Testes: `scripts/investigacoes/erros_seguidos.py` e
-`scripts/investigacoes/volta_das_festas.py`.
+### Avisar antes das festas
+
+Pensei em duas saídas. A primeira: a empresa para no fim do ano, e a data é conhecida. Então, por que esperar o erro aparecer?
+
+- **O que é conhecido antes:** a data, pelo calendário. O tamanho da queda, não. Ele só pode vir de um inverno que já passou.
+- **Como testei:** medi o tamanho no inverno de 2021 (seis rodadas) e usei no de 2022 (ano de teste), que não entrou na conta.
+
+| Consumo das empresas, em relação ao previsto | Inverno de 2021 | Inverno de 2022 |
+|---|---|---|
+| 23 a 26/12: a empresa para | -17% | -17% |
+| 27/12 a 1/1: parte continua parada | -6% | -4% |
+| 2 a 9/1: a empresa volta, e a memória ainda tem dia de festa | +21% | +15% |
+
+| Erro do saldo, 23/12/2022 a 9/1/2023 (MWh por hora) | Média |
+|---|---|
+| Só o modelo | 4,06 |
+| Linha de base | 5,07 |
+| Só a correção de dois dias | 3,19 |
+| **Aviso das festas** | **1,95** |
+
+- **Decisão:** entra. Nas festas vale o aviso; nos outros dias, a correção. Nunca os dois juntos, para não contar o mesmo erro duas vezes.
+- **No ano de teste:** o erro do saldo vai de 2,83 para 2,70. Sorteando as semanas, o ganho fica entre 0,02 e 0,28.
+- **Onde piora:** em 26 de dezembro (1,1 para 3,3) e 6 de janeiro (2,4 para 5,2), as empresas já estavam mais perto do normal.
+- **Cuidado:** vi os erros dos dois invernos antes de ter a ideia, e só existem dois. O desconto precisa ser refeito a cada ano.
+
+### Trocar pela linha de base depois de dois dias de erro?
+
+A segunda saída era a minha hipótese: se o modelo errou dois dias, usar a linha de base até ele voltar a acertar.
+
+- **Sem vazamento:** às 11h do dia 4, eu conheço os dias 2 e 3. A troca só pode começar na previsão do dia 5, e ninguém sabe se o erro vai continuar.
+
+| Erro do saldo (MWh por hora) | Seis rodadas | Ano de teste | 5 a 11 de janeiro de 2023 |
+|---|---|---|---|
+| Só o modelo | 2,51 | 2,83 | 4,9 |
+| As empresas erram 2 dias para o mesmo lado: linha de base | 2,70 | 3,08 | 5,4 |
+| O modelo perde da linha de base 2 dias: linha de base | 2,62 | 2,97 | 4,9 |
+| As empresas erram 2 dias para o mesmo lado: desconta metade | **2,40** | **2,76** | **3,0** |
+
+- **Por que não funciona:** a linha de base copia os mesmos dias de festa. Em janeiro, ela errou mais que o modelo.
+- **Decisão:** a hipótese caiu. Fica a correção pela metade.
+
+### O que a mudança do tempo faz no consumo das casas
+
+`mudou_frio` e `mudou_sol` são uma subtração: a previsão do tempo para a hora, menos a média dela nos três dias lembrados. Em 6 de dezembro
+de 2021, às 13h: -17 °C menos -5 °C dá -12 °C; e 86 W/m² menos 58 W/m² dá +28 W/m².
+
+| De set/2021 a mai/2022, nas casas | Consumo, em relação aos dias lembrados |
+|---|---|
+| Noite mais de 5 °C mais fria | +28% |
+| Noite mais de 5 °C mais quente | -20% |
+| Dia com mais de 150 W/m² de sol a menos | +96% |
+| Dia com mais de 150 W/m² de sol a mais | -53% |
+
+- **Leitura:** com mais sol, a casa usa a própria energia e puxa menos da rede. Quando o frio quase não mudou, o efeito do sol continua (-49%).
+
+Código: `src/enefit/ajuste.py` e `src/enefit/confianca.py`. Testes, em `scripts/investigacoes/`: `erros_seguidos.py`,
+`volta_das_festas.py`, `aviso_das_festas.py` e `quanto_pesa_a_mudanca.py`.
 
 ## Hipóteses para testar
 
