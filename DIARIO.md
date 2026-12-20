@@ -1108,6 +1108,71 @@ Teste: `scripts/investigacoes/previsao_do_tempo_perfeita.py`.
 - **O que aprendi:** teste que passa não substitui rodar o comando que o usuário roda.
 - **Limite:** o treino dentro do Docker ainda não foi medido.
 
+## 19/12/2026 · Dez dias seguidos de alarme, a volta das festas e a faixa de 80%
+
+Duas coisas me incomodavam: a faixa prometia 80% e entregava 77,6%, e o gráfico do alarme mostrava erros em dias seguidos.
+Fui ver o que aconteceu nesses dias. Tudo foi escolhido nas seis rodadas; o ano de teste só mediu.
+
+### Os dez dias de alarme, de 9 a 18 de dezembro de 2022
+
+- **O que houve:** o modelo errou 1,3 MWh por hora, menos da metade da média dele no ano (2,8). A linha de base errou 1,2, contra
+  5,2 no ano. Os dias estavam parecidos, frios e quase sem sol. Nessa hora, copiar funciona muito bem.
+- **Trocar o modelo pela linha de base quando o alarme acende?** Testei, e piora nos dois períodos. Nos dias de alarme, o erro vai
+  de 2,50 para 3,03 nas seis rodadas, e de 1,58 para 2,16 no ano de teste.
+- **Leitura:** o alarme compara os dois. Ele não mostra um erro grande se a linha de base errar mais ainda. Foi o que
+  aconteceu em janeiro.
+
+### O erro sério: a volta das festas
+
+- **O que houve:** de 2 a 12 de janeiro de 2023, o modelo previu menos do que veio, onze dias seguidos. Quase tudo nas empresas. O
+  alarme não acendeu, porque a linha de base errou mais.
+- **Causa:** a memória do consumo olha os últimos 7 dias. No começo de janeiro, esses dias são de festa, com empresa parada. No
+  inverno anterior foi igual: de 2 a 12 de janeiro de 2022, os erros foram todos para baixo.
+- **Como confirmei:** refiz o LightGBM com uma memória que pula os dias de 24 de dezembro a 1º de janeiro.
+
+| Erro das empresas, 2 a 15 de janeiro (MWh por hora) | Memória de hoje | Sem os dias de festa |
+|---|---|---|
+| 2022, nas seis rodadas | 3,93 | 2,94 |
+| 2023, no ano de teste | 3,72 | 2,64 |
+
+- **Decisão:** ainda não entra no que roda, porque pede treinar as redes de novo. É a próxima melhoria do modelo.
+
+### Corrigir dois dias depois
+
+O valor real chega com dois dias de atraso. Se o erro se repete para o mesmo lado, dá para corrigir os próximos dias.
+
+- **Onde corrigir:** o erro das empresas dura dias (correlação de 0,42 com o de dois dias antes). O da produção solar, não (0,09).
+- **Quanto corrigir:** metade. Descontar o erro inteiro piora, porque o tempo de amanhã é outro.
+
+| Erro do saldo (MWh por hora) | Seis rodadas | Ano de teste |
+|---|---|---|
+| Sem corrigir | 2,51 | 2,83 |
+| Empresas, 2 dias seguidos, metade | **2,40** | **2,76** |
+| Empresas, 2 dias seguidos, o erro inteiro | 2,54 | 2,87 |
+
+- **A primeira tentativa não passou:** corrigir o saldo inteiro, com 4 dias seguidos, parecia tão boa quanto nas seis rodadas (2,40),
+  e piorou o ano de teste (2,86). Misturava o erro do sol, que não se repete. Só depois separei por cliente. Por isso, olhei o
+  ano de teste duas vezes nesta decisão.
+- **O que muda na prática:** na volta das festas, de 5 a 11 de janeiro, o erro cai de 4,9 para 3,0. A previsão sobe, e a Enefit compra mais.
+  Nos dias 13 e 14 a correção passa do ponto, e no 15 ela desliga.
+- **Tamanho do ganho:** 2,5% no ano. Sorteando as semanas, o ganho fica entre 0,001 e 0,15: pequeno, quase sempre positivo.
+
+### A faixa chega aos 80%
+
+| Horas dentro da faixa | Seis rodadas | Ano de teste |
+|---|---|---|
+| Como era: 30 dias, pedindo 80% | 77,3% | 77,6% |
+| Olhar 45 dias | 77,2% | não medi |
+| Olhar 60 dias | 77,1% | não medi |
+| 30 dias, pedindo 84% (com a correção) | **80,3%** | **81,1%** |
+
+- **Achado:** olhar mais dias não ajuda. Pedir um pouco mais, sim: o futuro erra um pouco mais que os últimos 30 dias.
+- **Custo:** a faixa fica um pouco mais larga, de 4,5 para 4,7 MWh, em média.
+- **Limite:** nos piores meses, dezembro e março, entrega 72% e 73%. Antes eram 67%.
+
+Código: `src/enefit/ajuste.py` e `src/enefit/confianca.py`. Testes: `scripts/investigacoes/erros_seguidos.py` e
+`scripts/investigacoes/volta_das_festas.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |

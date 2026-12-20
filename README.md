@@ -48,17 +48,21 @@ O modelo em uso ganha da linha de base nos doze meses.
 | | Linha de base | Modelo em uso |
 |---|---|---|
 | Erro do saldo, MWh por hora | 5,2 | **2,8** |
-| Horas devolvendo energia que foram avisadas | 77,9% | **88,1%** |
-| Avisos que estavam certos | 80,4% | **92,9%** |
+| Horas devolvendo energia que foram avisadas | 77,9% | **88,3%** |
+| Avisos que estavam certos | 80,4% | **93,1%** |
 | Energia prevista errado no ano, ao preço da bolsa na hora | € 7,2 milhões | **€ 4,0 milhões** |
 
-- **Faixa de confiança:** promete 80% das horas dentro dela; no ano de teste, entregou 77,6%.
+- **Correção de erros seguidos:** o valor real chega com dois dias de atraso. Se a previsão das empresas errou dois dias seguidos para
+  o mesmo lado, a próxima desconta metade desse erro. No ano de teste, o erro do saldo vai de 2,83 para 2,76; na volta das
+  festas de fim de ano, de 4,9 para 3,0.
+- **Faixa de confiança:** promete 80% das horas dentro dela; no ano de teste, entregou 81,1%.
 - **Alarme:** acende quando, na média dos 7 dias já conhecidos, o modelo erra mais que a linha de base. Acendeu em 12 de
-  359 dias.
+  359 dias, dez deles seguidos, em dezembro. O [diário](DIARIO.md) conta o que aconteceu.
 - **Próxima etapa, já medida:** com umas 90 colunas de passado a mais e um segundo alvo (a mudança em relação a 2 dias
   antes), o erro cai para 38,1. Ainda não entra no que roda.
 
-Números: `scripts/medir_tudo.py`, `scripts/simular_ao_vivo.py` e `scripts/investigacoes/comprar_ou_vender.py`.
+Números: `scripts/medir_tudo.py`, `scripts/simular_ao_vivo.py` e, em `scripts/investigacoes/`, `comprar_ou_vender.py` e
+`erros_seguidos.py`.
 
 ## Diário de bordo, por base
 
@@ -140,8 +144,10 @@ O serviço também roda direto, com `PYTHONPATH=src`: `python -m enefit.servico 
 - O preço do desbalanço não está na base. Os valores em euros usam o preço da bolsa na hora.
 - Os euros são uma ordem de grandeza (energia prevista errado vezes o preço da bolsa), não a economia real: o custo real
   usa o preço do desbalanço.
-- A faixa de confiança promete 80% das horas dentro dela e entregou 77,6% no ano de teste; o pior mês foi dezembro, com 66%.
-  Duas saídas ainda não testadas: olhar mais dias de erro, ou alargar a faixa até ela entregar 80% nas seis rodadas.
+- A faixa de confiança entregou 81,1% no ano de teste, mas varia com o mês: dezembro ficou em 72% e março em 73%.
+- Na volta das festas de fim de ano, o modelo prevê pouco consumo das empresas, porque a memória ainda tem os dias parados. A
+  correção reduz o erro, mas só a partir do quarto dia. Uma memória que pula esses dias já foi testada no LightGBM (27% menos
+  erro de 2 a 15 de janeiro, na média dos dois invernos) e ainda não entrou no modelo em uso.
 - O consumo das empresas concentra o erro: as unidades 5 e 48 fazem um terço do erro do consumo das empresas.
 - O cadastro de clientes chega com 2 dias de atraso. Quando entram muitos clientes de uma vez, o modelo erra até aprender.
 - As seis rodadas vão de dezembro a maio. Sem a mesma época do ano no treino, o erro sobe 3%.
