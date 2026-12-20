@@ -1229,6 +1229,47 @@ de 2021, às 13h: -17 °C menos -5 °C dá -12 °C; e 86 W/m² menos 58 W/m² d�
 Código: `src/enefit/ajuste.py` e `src/enefit/confianca.py`. Testes, em `scripts/investigacoes/`: `erros_seguidos.py`,
 `volta_das_festas.py`, `aviso_das_festas.py` e `quanto_pesa_a_mudanca.py`.
 
+## 20/12/2026 · Quanto vale cada variável
+
+A conta de embaralhar diz do que o modelo depende. Faltava responder de um jeito mais direto: se eu tirar uma variável e treinar de novo, quanto
+o erro sobe? Seis rodadas (dez/2021 a mai/2022), LightGBM, só com as variáveis em uso. O ano de teste não entra.
+
+| Produção (erro com todas: 21,6) | Sobe | Onde mais aparece |
+|---|---|---|
+| Sol previsto (os dois números de sol) | **12,1** | pior que a linha de base sem ele: 33,7 contra 33,0 |
+| Hora do dia | 0,9 | |
+| Dia de descanso | 0,6 | empresas, no descanso: 2,8 |
+| Neve e memória de 14 dias, juntas | 0,4 | inverno: 4,1 para 4,6, 11% a mais |
+| Só a neve | 0,04 | inverno: 4,13 para 4,20 |
+
+| Consumo (erro com todas: 54,2) | Sobe | Onde mais aparece |
+|---|---|---|
+| Memória de 3 dias parecidos | **17,2** | |
+| As duas mudanças, juntas | 7,2 | |
+| Mudança no frio | 3,8 | frio mudou mais de 5 °C: 7,0 |
+| Mudança no sol | 3,5 | sol mudou mais de 150 W/m²: 19,3 |
+| Dia de descanso | 0,1 | a memória já copia dias do mesmo tipo |
+| Frio previsto, sozinho | -0,4 | o que pesa é a mudança, e não o frio em si |
+
+- **Neve:** o efeito no painel é grande, mas o modelo final quase não precisa dela sozinha. A memória de 14 dias já carrega a neve, e no inverno se
+  produz pouco. Na regressão simples foi parecido: com a memória, a neve empatou no ano e melhorou só o inverno.
+- **Quase zero nos dois lados, ao embaralhar:** vento, chuva, nuvens altas, mês e tipo de contrato.
+
+### 52 nas seis rodadas e 40,1 no ano: é o mesmo modelo?
+
+É. A conta é que muda: 52 é só o consumo, e 40,1 junta os dois lados.
+
+| Erro (kWh por hora) | Seis rodadas | Ano de teste |
+|---|---|---|
+| Consumo | 52,0 | 51,2 |
+| Produção | 19,9 | 29,0 |
+| Os dois juntos | 36,0 | 40,1 |
+| Linha de base, os dois juntos | 47,4 | 56,1 |
+
+- **A produção erra mais no ano de teste** porque produz mais: de 67 para 112 kWh por unidade e hora, com mais painel e com o verão na conta.
+
+Teste: `scripts/investigacoes/quanto_vale_cada_coluna.py`.
+
 ## Hipóteses para testar
 
 | Hipótese | Teste |
