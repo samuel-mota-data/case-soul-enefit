@@ -1065,7 +1065,7 @@ menos, "os dois" é o teto mais justo. Na vida real é impossível: às 11h da v
 | Consumo, em % da energia | 13,2% | 11,1% | 10,8% | 10,8% |
 | Saldo de todos os clientes (MWh por hora) | 5,22 | 2,92 | 2,84 | **2,74** |
 
-- **Achado 1, o ano:** sabendo o tempo exato, o erro do saldo cai 6%. A previsão do tempo responde por uma parte pequena
+- **Achado 1, o ano:** trocando a previsão pelo tempo que fez, o erro do saldo cai 3%; com os dois juntos, 6%. A previsão do tempo responde por uma parte pequena
   do erro; o resto vem de outras causas, como o consumo das empresas e os clientes que entram.
 - **Achado 2, dia a dia:** os dias, em 4 grupos de 91, pelo tamanho do erro da previsão do sol (em W/m², para não favorecer
   o inverno, quando há pouco sol):
@@ -1081,6 +1081,7 @@ menos, "os dois" é o teto mais justo. Na vida real é impossível: às 11h da v
 - **Achado 3, o pior dia (06/04/2023):** com o tempo que fez, o erro cairia de 13,7 para 7,8 MWh por hora (43% menos), abaixo
   da linha de base (8,5). Das 10h às 13h, a previsão prometeu 41% mais sol do que veio. Neste dia, a previsão do tempo
   explica quase metade do erro.
+- **Na mesma conta dos 43%, o ano cai 3%** (2,92 para 2,84). Com os dois juntos, o pior dia cai 28% (13,7 para 9,9) e o ano, 6%.
 - **Leitura:** a previsão do tempo explica os piores dias, não a média do ano.
 - **Correção:** `piores_dias.py` dizia "40% mais sol na média do dia". Aquela conta comparava a
   previsão por condado com o tempo medido em todos os 112 pontos, inclusive no mar e nos países vizinhos. Na mesma base, a
