@@ -39,7 +39,7 @@ tipo (útil ou descanso). Produção das casas: os 7 mais perto. Produção das 
 |---|---|---|---|
 | Produção | 49,2 | 30,9 | **29,0** |
 | Consumo | 63,0 | 53,2 | **51,2** |
-| Juntos | 56,1 | 42,0 | **40,1** (28% menos que a linha de base) |
+| Juntos | 56,1 | 42,0 | **40,1** (28,5% menos que a linha de base) |
 
 O modelo em uso ganha da linha de base nos doze meses.
 

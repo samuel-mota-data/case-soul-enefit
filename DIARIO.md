@@ -1263,7 +1263,7 @@ o erro sobe? Seis rodadas (dez/2021 a mai/2022), LightGBM, só com as variáveis
 |---|---|---|
 | Consumo | 52,0 | 51,2 |
 | Produção | 19,9 | 29,0 |
-| Os dois juntos | 36,0 | 40,1 |
+| Os dois juntos | 35,9 | 40,1 |
 | Linha de base, os dois juntos | 47,4 | 56,1 |
 
 - **A produção erra mais no ano de teste** porque produz mais: de 67 para 112 kWh por unidade e hora, com mais painel e com o verão na conta.
