@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from enefit.ajuste import saldo as saldo_previsto  # noqa: E402
 from enefit.ler import ler  # noqa: E402
 from enefit.montar import PROCESSADOS  # noqa: E402
 from enefit.tratar import precos_no_horario_da_estonia  # noqa: E402
@@ -68,9 +69,7 @@ def main():
               f"falta {falta.saldo.sum():.0f} MWh a {np.average(falta.preco, weights=falta.saldo):.0f}")
 
     print("\n6. Às 11h da véspera, dá para saber o saldo de amanhã? (jun/2022 a mai/2023, todos os clientes somados)")
-    p = pd.read_parquet(PROCESSADOS / "previsoes_teste.parquet").dropna()
-    sinal = np.where(p.lado == 1, 1, -1) / 1000
-    q = p[["target", "linha_base", "previsto"]].mul(sinal, axis=0).groupby(p.datetime).sum()
+    q = saldo_previsto(pd.read_parquet(PROCESSADOS / "previsoes_teste.parquet").dropna())[["target", "linha_base", "previsto"]]
     q["preco"] = preco.reindex(q.index)
     q = q.dropna()
     devolve = q.target < 0

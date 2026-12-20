@@ -21,7 +21,7 @@ def test_a_faixa_nao_espia_a_vespera_nem_o_proprio_dia():
 def test_a_faixa_cumpre_a_promessa_quando_o_erro_e_estavel():
     largura = largura_da_faixa(REAL, PREVISTO)
     dentro = ((REAL - PREVISTO).abs() <= largura)[largura.notna()]
-    assert 0.74 < dentro.mean() < 0.86
+    assert 0.78 < dentro.mean() < 0.88  # pede 84% dos erros passados para entregar perto de 80%
 
 
 def test_sem_historico_nao_ha_faixa():

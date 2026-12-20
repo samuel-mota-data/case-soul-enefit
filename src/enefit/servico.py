@@ -15,12 +15,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-import numpy as np
 import pandas as pd
 import torch
 
 from enefit import previsao
-from enefit.confianca import CONFIANCA, largura_da_faixa
+from enefit.ajuste import saldo
+from enefit.confianca import CONFIANCA
 from enefit.linha_de_base import ATRASO_MINIMO, INICIO_DO_TESTE
 from enefit.montar import PROCESSADOS
 
@@ -60,7 +60,7 @@ def carregar_modelo() -> dict:
 
 
 class Ano:
-    """As previsões do período depois do treino, já somadas no saldo do grupo de clientes, com a faixa de confiança."""
+    """As previsões do período depois do treino, já somadas no saldo do grupo de clientes, corrigido e com a faixa de confiança."""
 
     def __init__(self):
         guardado = carregar_modelo()
@@ -68,9 +68,7 @@ class Ano:
         inicio = time.time()
         self.p = previsao.prever(guardado["modelos"], tabelas(), self.ate, FIM)
         self.segundos = time.time() - inicio
-        sinal = np.where(self.p.lado == 1, 1, -1) / 1000  # MWh; consumo soma, produção desconta
-        s = self.p[["target", "linha_base", "previsto"]].mul(sinal, axis=0).groupby(self.p.datetime).sum(min_count=1)
-        self.saldo = s.assign(largura=largura_da_faixa(s.target, s.previsto))
+        s = self.saldo = saldo(self.p)
         lados = self.p.pivot_table(index="datetime", columns="lado", values=["target", "previsto"], aggfunc="sum") / 1000
         self.lados = lados
         erro = pd.DataFrame({"modelo": (s.previsto - s.target).abs(), "linha_base": (s.linha_base - s.target).abs()})
@@ -102,6 +100,7 @@ class Ano:
             "horas_vendendo_previstas": int((s.previsto < 0).sum()), "horas_vendendo_reais": int((s.target < 0).sum()),
             "faixa_acertou": None if dentro.empty else round(float(dentro.mean()) * 100),
             "confianca": round(CONFIANCA * 100), "alarme": bool(self.alarme.get(d, False)),
+            "corrigiu": n(s.corrigiu.iloc[0]),
             "treinado_ate": self.ate,
         }
 
